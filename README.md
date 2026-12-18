@@ -1,0 +1,94 @@
+# NEXUS.OS
+
+> **Think. Connect. Automate. Evolve.**  
+> An open-source, self-hostable AI-powered Personal Productivity Operating System.
+
+![License: MIT](https://img.shields.io/badge/License-MIT-A855F7.svg)
+![Python](https://img.shields.io/badge/Python-3.12+-7C3AED.svg)
+![React](https://img.shields.io/badge/React-TypeScript-C084FC.svg)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-38BDF8.svg)
+
+---
+
+## Overview
+
+**NEXUS.OS** unifies AI assistance, personal knowledge management, document intelligence, task/project execution, and visual workflow automation inside a cohesive cyberpunk workspace.
+
+### Core Modules
+- **Command Center** — Personalized productivity telemetry, pending tasks, AI activity, recent documents, quick actions, and live system status.
+- **NEXUS AI** — Provider-independent AI chat with SSE streaming, Markdown/code rendering, RAG context citations, and confirmation-gated tool execution.
+- **Neural Memory** — Markdown knowledge base with tags, PostgreSQL full-text search, `pgvector` semantic search, related notes, and an interactive Knowledge Graph.
+- **Task & Project Manager** — Projects, priorities, deadlines, Kanban board, List view, Calendar view, and completion progress tracking.
+- **Data Vault** — Secure upload and async ingestion (`PDF`, `TXT`, `MD`, `DOCX`), chunking, embeddings, preview, search, and source-cited AI Q&A.
+- **Automation Studio** — Visual node-based workflow editor with manual/scheduled triggers, AI processing, safe conditional branching, task/note actions, and execution logs.
+- **Global Command Palette (`Ctrl + K`)** — Instant navigation, cross-module search, quick task creation, and quick note creation.
+- **Settings** — Profile, encrypted AI key configuration, theme preferences, privacy toggles, and active session revocation.
+
+---
+
+## Technology Stack
+
+- **Frontend (`apps/web`):** React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Zustand, Vitest, Playwright
+- **Backend (`apps/api`):** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.0 (async), Alembic, `uv`, Pytest
+- **Data & Background Jobs:** PostgreSQL 16 + `pgvector`, Redis + ARQ Worker
+- **Infrastructure:** Docker, Docker Compose, GitHub Actions CI
+
+---
+
+## Quick Start (Local Development)
+
+### 1. Prerequisites
+- Python `3.12+` and [`uv`](https://docs.astral.sh/uv/)
+- Node.js `20+` and `npm`
+- Docker & Docker Compose (for PostgreSQL + `pgvector` and Redis)
+
+### 2. Configure Environment
+```bash
+cp .env.example .env
+```
+
+### 3. Start Infrastructure (PostgreSQL + Redis)
+```bash
+docker compose up -d postgres redis
+```
+
+### 4. Backend Setup (`apps/api`)
+```bash
+cd apps/api
+uv sync
+uv run uvicorn nexus_api.main:app --reload --port 8000
+```
+
+### 5. Frontend Setup (`apps/web`)
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+---
+
+## Repository Structure
+
+```text
+nexus-os/
+├── apps/
+│   ├── api/        # FastAPI backend, Alembic migrations, ARQ worker, Pytest
+│   └── web/        # React + TypeScript + Vite frontend, Vitest
+├── infra/          # Dockerfiles & PostgreSQL pgvector init scripts
+├── tests/e2e/      # Playwright end-to-end tests
+├── AGENTS.md       # AI & contributor engineering rules
+├── ARCHITECTURE.md # Technical system & database architecture
+├── PROJECT_SPEC.md # Product & design system specification
+├── TASKS.md        # Milestone roadmap (M0–M11+)
+├── PROGRESS.md     # Current implementation status
+└── DECISIONS.md    # Architectural Decision Records (ADRs)
+```
+
+---
+
+## Contributing
+
+NEXUS.OS is designed as a living open-source operating system with clean registry-based extension points so multiple contributors can ship features daily without stepping on each other.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before opening a pull request.
