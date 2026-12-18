@@ -11,11 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from nexus_api import __version__
 from nexus_api.core.config import get_settings
 from nexus_api.core.exceptions import register_exception_handlers
+from nexus_api.core.logging import configure_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Manage application startup and shutdown lifecycle."""
+    settings = get_settings()
+    configure_logging(debug=settings.app_debug)
     yield
 
 
