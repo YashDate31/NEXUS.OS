@@ -8,11 +8,11 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M0-01 | Initialize `.gitignore`, `.env.example`, `LICENSE`, `README.md`, `CONTRIBUTING.md`, GitHub PR/Issue templates | Foundation | P0 | TODO | None | Repo hygiene files exist; `.env` is ignored; contributor guide explains local setup & registry patterns |
-| M0-02 | Scaffold `apps/api` Python 3.12 project with `uv`, `pyproject.toml`, `uv.lock`, `ruff`, `mypy`, `pytest` | Backend | P0 | TODO | M0-01 | `uv sync` succeeds; FastAPI `/api/v1/health` responds `200 OK`; `ruff` and `pytest` pass |
-| M0-03 | Scaffold `apps/web` React + TypeScript + Vite + Tailwind + shadcn/ui + Vitest | Frontend | P0 | TODO | M0-01 | `npm install`, `npm run build`, `npm run lint`, and `vitest` pass cleanly |
-| M0-04 | Configure `infra/` Dockerfiles, `docker-compose.yml` (Postgres+pgvector, Redis, API, Worker, Web) | Infra | P0 | TODO | M0-02, M0-03 | `docker compose config` validates; stack boots when Docker daemon is running |
-| M0-05 | Configure GitHub Actions CI (`.github/workflows/ci.yml`) for lint, typecheck, tests, build | CI/CD | P1 | TODO | M0-02, M0-03 | CI workflow covers `apps/api` and `apps/web` on PRs and pushes to `main` |
+| M0-01 | Initialize `.gitignore`, `.env.example`, `LICENSE`, `README.md`, `CONTRIBUTING.md`, GitHub PR/Issue templates | Foundation | P0 | DONE | None | Repo hygiene files exist; `.env` is ignored; contributor guide explains local setup & registry patterns |
+| M0-02 | Scaffold `apps/api` Python 3.12 project with `uv`, `pyproject.toml`, `uv.lock`, `ruff`, `mypy`, `pytest` | Backend | P0 | DONE | M0-01 | `uv sync` succeeds; FastAPI `/api/v1/health` responds `200 OK`; `ruff` and `pytest` pass |
+| M0-03 | Scaffold `apps/web` React + TypeScript + Vite + Tailwind + shadcn/ui + Vitest | Frontend | P0 | DONE | M0-01 | `npm install`, `npm run build`, `npm run lint`, and `vitest` pass cleanly |
+| M0-04 | Configure `infra/` Dockerfiles, `docker-compose.yml` (Postgres+pgvector, Redis, API, Worker, Web) | Infra | P0 | DONE | M0-02, M0-03 | `docker compose config` validates; stack boots when Docker daemon is running |
+| M0-05 | Configure GitHub Actions CI (`.github/workflows/ci.yml`) for lint, typecheck, tests, build | CI/CD | P1 | DONE | M0-02, M0-03 | CI workflow covers `apps/api` and `apps/web` on PRs and pushes to `main` |
 
 ---
 

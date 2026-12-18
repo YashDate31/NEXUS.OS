@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** Pre-M0 (Project Planning & Architecture Baseline Complete)  
-**Completed Milestones:** None yet  
-**Current Implementation Stage:** Repository inspection, toolchain verification, architectural design, and master tracking documentation completed. Ready to begin **M0: Repository & Project Foundation**.
+**Current Milestone:** M1 — Frontend Design System & Application Shell  
+**Completed Milestones:** M0 (Repository & Project Foundation)  
+**Current Implementation Stage:** M0 verified and complete (`apps/api`, `apps/web`, `docker-compose.yml`, CI workflow). Starting M1 cyberpunk design system, UI primitives, `AppShell`, and declarative module/`Ctrl+K` registry.
 
 ---
 
@@ -13,28 +13,26 @@
 |---|---|---|
 | Git | `2.49.0.windows.1` | Remote `origin` configured -> `https://github.com/YashDate31/NEXUS.OS` |
 | Python | `3.12.10` | Available |
-| `uv` | `0.12.11` | Available (selected for backend dependency & lockfile management) |
-| Node.js / npm | `v24.2.0` / `npm 11.3.0` | Available (`pnpm` not installed; using `npm`) |
-| Docker & Compose | `29.6.1` / `Compose v5.2.0` | CLI installed, **Docker Desktop daemon currently stopped** |
-| Local `psql` | Not installed | Will rely on Docker PostgreSQL (`pgvector/pgvector:pg16`) container |
+| `uv` | `0.12.11` | Available (`apps/api/uv.lock` generated & synced) |
+| Node.js / npm | `v24.2.0` / `npm 11.3.0` | Available (`apps/web/package-lock.json` generated & installed) |
+| Docker & Compose | `29.6.1` / `Compose v5.2.0` | `docker compose --env-file .env.example config -q` passes; **Docker Desktop daemon currently stopped locally** |
+| Local `psql` | Not installed | Will use Docker `pgvector/pgvector:pg16` container |
 
 ---
 
 ## 2. Implemented Features
 
-- Master project governance & contributor manual (`AGENTS.md`)
-- Complete product & design specification (`PROJECT_SPEC.md`)
-- Full-stack & plugin-registry architecture (`ARCHITECTURE.md`)
-- Milestone task board M0–M11+ (`TASKS.md`)
-- Architectural Decision Records ADR-001 through ADR-008 (`DECISIONS.md`)
-- Bug tracker (`BUGS.md`) and Changelog (`CHANGELOG.md`)
+- **M0 Complete:**
+  - Repo hygiene & governance (`Plan/LICENSE`, `.env.example`, `README.md`, `CONTRIBUTING.md`, `.github/` templates, `CODEOWNERS`, CI workflow)
+  - Backend foundation (`apps/api` with `uv`, Pydantic Settings, structured logging, `NexusError` exception handlers, `/api/v1/health`)
+  - Frontend foundation (`apps/web` with Vite, React 18, TypeScript strict mode, Tailwind CSS, Vitest)
+  - Container infrastructure (`infra/docker/*`, `infra/postgres/init-pgvector.sql`, `docker-compose.yml`)
 
 ---
 
 ## 3. Remaining Features
 
-- **M0:** Repository & Project Foundation (`apps/api`, `apps/web`, Docker Compose, CI, contributor docs)
-- **M1:** Frontend Design System & Application Shell (cyberpunk tokens, UI primitives, `AppShell`, `Ctrl+K` Command Palette shell)
+- **M1:** Frontend Design System & Application Shell (in progress)
 - **M2:** Authentication, Database (16 tables + Alembic + pgvector) & Security Core + Settings
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
@@ -44,28 +42,28 @@
 - **M8:** Automation Studio (Visual DAG Editor & Worker Engine)
 - **M9:** Testing, Responsiveness & UI Polish
 - **M10:** Production Docker, Deployment & Open-Source Release Docs
-- **M11+:** Ongoing Living OS Ecosystem & Community Plugins
 
 ---
 
 ## 4. Known Blockers & Risks
 
-1. **Docker Desktop Daemon Not Running:** Local `docker info` failed (`//./pipe/dockerDesktopLinuxEngine` not found). Starting Docker Desktop is required before spinning up PostgreSQL (`pgvector`) and Redis locally.
-2. **External AI API Keys:** Real LLM/embedding calls require user-supplied or `.env` API keys (OpenAI, Anthropic, Gemini) or a local Ollama instance. A `MockProvider` will ensure offline development and CI tests never block on keys.
+1. **Docker Desktop Daemon Not Running:** Local `docker info` cannot connect until Docker Desktop is started. Required for M2 PostgreSQL/Alembic integration.
+2. **External AI API Keys:** Optional; `MockProvider` handles offline dev and CI tests.
 
 ---
 
 ## 5. Latest Verified Test Results
 
-- No application code or test suites exist yet (pre-M0 planning phase).
+- `apps/api`: `uv run ruff check .` (passed), `uv run mypy src` (0 issues in 6 files), `uv run pytest` (**2 passed**)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**1 passed**), `npm run build` (built in 1.40s)
+- `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-1. Start **M0 (Repository & Project Foundation)**:
-   - Create `.env.example`, `LICENSE`, `README.md`, `CONTRIBUTING.md`, GitHub templates, and CI workflow.
-   - Initialize `apps/api` with `uv` (`pyproject.toml`, `uv.lock`, FastAPI `/api/v1/health`, `ruff`, `mypy`, `pytest`).
-   - Initialize `apps/web` with Vite + React + TypeScript + Tailwind CSS + shadcn/ui + Vitest.
-   - Create `infra/` Dockerfiles and `docker-compose.yml`.
-2. Proceed to **M1 (Frontend Design System & Application Shell)** once M0 checks pass.
+Implement **M1 (Frontend Design System & Application Shell)**:
+1. Cyberpunk theme CSS variables, glassmorphism utilities, custom scrollbars, typography.
+2. Reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `LoadingSkeleton`, `EmptyState`, `ErrorPanel`, `Modal`, `Tabs`, `Input`, `Textarea`, `Select`).
+3. Declarative `ModuleRegistry` & `CommandRegistry` + Zustand UI/CommandPalette stores.
+4. Responsive `AppShell` (collapsible sidebar, top bar, mobile drawer) + `Ctrl+K` Command Palette + module views mounted cleanly.

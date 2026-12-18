@@ -8,10 +8,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
-- Project governance and contributor manual (`AGENTS.md`)
-- Full product & open-source specification (`PROJECT_SPEC.md`)
-- System, database, AI, and registry plugin architecture (`ARCHITECTURE.md`)
-- Milestone task board M0–M11+ (`TASKS.md`)
-- Architectural Decision Records ADR-001 to ADR-008 (`DECISIONS.md`)
-- Progress log (`PROGRESS.md`) and bug tracker (`BUGS.md`)
-- Base repository `.gitignore`
+- **M0 (Foundation):**
+  - Project governance and contributor manual (`Plan/AGENTS.md`, `CONTRIBUTING.md`, `Plan/LICENSE`, `README.md`, `.github/` templates, `CODEOWNERS`, CI workflow)
+  - Full product & open-source specification (`Plan/PROJECT_SPEC.md`, `Plan/ARCHITECTURE.md`, `Plan/TASKS.md`, `Plan/DECISIONS.md`)
+  - FastAPI backend foundation (`apps/api`) with `uv`, Pydantic Settings, structured logging, `NexusError` exception handlers, `/api/v1/health`, `ruff`, `mypy`, and `pytest`
+  - React + TypeScript + Vite + Tailwind CSS + Vitest frontend foundation (`apps/web`)
+  - Dockerfiles, Nginx reverse proxy config, pgvector init SQL, and `docker-compose.yml`
