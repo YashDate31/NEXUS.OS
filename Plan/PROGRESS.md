@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M1 — Frontend Design System & Application Shell  
-**Completed Milestones:** M0 (Repository & Project Foundation)  
-**Current Implementation Stage:** M0 verified and complete (`apps/api`, `apps/web`, `docker-compose.yml`, CI workflow). Starting M1 cyberpunk design system, UI primitives, `AppShell`, and declarative module/`Ctrl+K` registry.
+**Current Milestone:** M2 — Authentication, Database & Security Core  
+**Completed Milestones:** M0 (Foundation), M1 (Frontend Design System & Application Shell)  
+**Current Implementation Stage:** M1 verified and complete (cyberpunk tokens, UI primitives, feedback components, `AppShell`, declarative registries, `Ctrl+K` Command Palette). Beginning M2 database models, Alembic migrations, Auth/Session security, and Settings.
 
 ---
 
@@ -28,12 +28,17 @@
   - Frontend foundation (`apps/web` with Vite, React 18, TypeScript strict mode, Tailwind CSS, Vitest)
   - Container infrastructure (`infra/docker/*`, `infra/postgres/init-pgvector.sql`, `docker-compose.yml`)
 
+- **M1 Complete:**
+  - Cyberpunk CSS variables, typography, glassmorphism surfaces, scrollbars (`apps/web/src/index.css`)
+  - Reusable UI & feedback primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `Input`, `Textarea`, `Select`, `Modal`, `Tabs`, `LoadingSkeleton`, `EmptyState`, `ErrorPanel`)
+  - Declarative `ModuleRegistry`, `CommandRegistry`, and Zustand `useUiStore`
+  - Responsive `AppShell` (`Sidebar`, `TopBar`, `CommandPalette` with `Ctrl+K`, `ModuleShellView`)
+
 ---
 
 ## 3. Remaining Features
 
-- **M1:** Frontend Design System & Application Shell (in progress)
-- **M2:** Authentication, Database (16 tables + Alembic + pgvector) & Security Core + Settings
+- **M2:** Authentication, Database (16 tables + Alembic + pgvector) & Security Core + Settings (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -55,15 +60,15 @@
 ## 5. Latest Verified Test Results
 
 - `apps/api`: `uv run ruff check .` (passed), `uv run mypy src` (0 issues in 6 files), `uv run pytest` (**2 passed**)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**1 passed**), `npm run build` (built in 1.40s)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**12 passed** across 6 test files), `npm run build` (built in 3.26s)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M1 (Frontend Design System & Application Shell)**:
-1. Cyberpunk theme CSS variables, glassmorphism utilities, custom scrollbars, typography.
-2. Reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `LoadingSkeleton`, `EmptyState`, `ErrorPanel`, `Modal`, `Tabs`, `Input`, `Textarea`, `Select`).
-3. Declarative `ModuleRegistry` & `CommandRegistry` + Zustand UI/CommandPalette stores.
-4. Responsive `AppShell` (collapsible sidebar, top bar, mobile drawer) + `Ctrl+K` Command Palette + module views mounted cleanly.
+Implement **M2 (Authentication, Database & Security Core)**:
+1. SQLAlchemy 2.0 async engine, UUID/timestamp base mixins, and Alembic configuration.
+2. Complete ORM models and initial Alembic migration for all 16 tables + GIN & pgvector HNSW indexes.
+3. Argon2id password hashing, JWT access + rotating hashed refresh tokens, `user_sessions`, Fernet secret encryption, Redis/in-memory rate limiter, and `activity_logs` audit service.
+4. Frontend `/login`, `/register`, protected route guard, auto-refresh API client, and `/settings` module.

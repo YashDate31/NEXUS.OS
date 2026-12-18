@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M1 (Frontend Design System & Shell):**
+  - Cyberpunk design system tokens, fonts, and `.nexus-glass` / `.nexus-grid-bg` styles
+  - Reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `Input`, `Textarea`, `Select`, `Modal`, `Tabs`) and feedback components (`LoadingSkeleton`, `EmptyState`, `ErrorPanel`)
+  - Declarative `ModuleRegistry`, `CommandRegistry`, and Zustand `useUiStore`
+  - Responsive `AppShell` (`Sidebar`, `TopBar`, `CommandPalette` with `Ctrl+K`, `ModuleShellView`) and Vitest component suite (12 tests)
 - **M0 (Foundation):**
   - Project governance and contributor manual (`Plan/AGENTS.md`, `CONTRIBUTING.md`, `Plan/LICENSE`, `README.md`, `.github/` templates, `CODEOWNERS`, CI workflow)
   - Full product & open-source specification (`Plan/PROJECT_SPEC.md`, `Plan/ARCHITECTURE.md`, `Plan/TASKS.md`, `Plan/DECISIONS.md`)

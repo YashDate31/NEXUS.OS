@@ -20,10 +20,10 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M1-01 | Implement cyberpunk design tokens (`#08080D`, `#10101A`, `#151521`, `#A855F7`, etc.) and typography | Design System | P0 | TODO | M0-03 | CSS variables, glass panels, scrollbar, and Tailwind theme tokens verified visually and in tests |
-| M1-02 | Build reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `LoadingSkeleton`, `EmptyState`, `ErrorPanel`, `Modal`, `Tabs`) | Design System | P0 | TODO | M1-01 | All primitives pass component tests and accessibility contrast checks |
-| M1-03 | Build `AppShell` (collapsible sidebar dock, top telemetry bar, mobile drawer, React Router outlet) | Shell | P0 | TODO | M1-02 | Responsive across desktop/tablet/mobile with zero dead navigation items |
-| M1-04 | Build Declarative Module & Command Registry (`core/registry/`) and Global Command Palette (`Ctrl+K`) shell | Shell / Cmd+K | P0 | TODO | M1-03 | `Ctrl+K` opens palette anywhere, supports keyboard navigation and route switching |
+| M1-01 | Implement cyberpunk design tokens (`#08080D`, `#10101A`, `#151521`, `#A855F7`, etc.) and typography | Design System | P0 | DONE | M0-03 | CSS variables, glass panels, scrollbar, and Tailwind theme tokens verified visually and in tests |
+| M1-02 | Build reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `LoadingSkeleton`, `EmptyState`, `ErrorPanel`, `Modal`, `Tabs`) | Design System | P0 | DONE | M1-01 | All primitives pass component tests and accessibility contrast checks |
+| M1-03 | Build `AppShell` (collapsible sidebar dock, top telemetry bar, mobile drawer, React Router outlet) | Shell | P0 | DONE | M1-02 | Responsive across desktop/tablet/mobile with zero dead navigation items |
+| M1-04 | Build Declarative Module & Command Registry (`core/registry/`) and Global Command Palette (`Ctrl+K`) shell | Shell / Cmd+K | P0 | DONE | M1-03 | `Ctrl+K` opens palette anywhere, supports keyboard navigation and route switching |
 
 ---
 
