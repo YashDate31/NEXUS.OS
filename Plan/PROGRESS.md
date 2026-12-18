@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M4 — Notes, Projects & Tasks  
-**Completed Milestones:** M0 (Foundation), M1 (Frontend Shell), M2 (Auth, Database & Security Core), M3 (Command Center)  
-**Current Implementation Stage:** M3 verified and complete (`/api/v1/health/ready`, `/api/v1/dashboard`, Command Center Bento UI with telemetry, quick actions, and system status). Beginning M4 Projects, Tasks (Kanban/List/Calendar), Notes/Tags FTS, and live `Ctrl+K` search.
+**Current Milestone:** M5 — NEXUS AI Engine & Chat Workspace  
+**Completed Milestones:** M0 (Foundation), M1 (Shell), M2 (Auth & DB), M3 (Command Center), M4 (Notes, Projects, Tasks & Live Ctrl+K)  
+**Current Implementation Stage:** M4 verified and complete (Projects/Tasks CRUD + rollups, Kanban/List/Calendar UI, Notes/Tags FTS backend, Global Search `/api/v1/search`, live `Ctrl+K` search + Quick Task/Note modals). Beginning M5 provider-independent AI Engine and Chat Workspace.
 
 ---
 
@@ -45,11 +45,18 @@
   - `/api/v1/dashboard` user-scoped telemetry aggregation API with cross-user isolation tests
   - `CommandCenterPage` (`/`) Bento cockpit with metrics, quick actions, pending tasks, AI activity, recent documents, audit feed, and system status
 
+- **M4 Complete:**
+  - Projects & Tasks CRUD, filters, completion rollups, and cross-user isolation tests (`/api/v1/projects`, `/api/v1/tasks`)
+  - Neural Memory Notes & Tags CRUD + PostgreSQL `tsvector` FTS (`/api/v1/memory/notes`, `/api/v1/memory/tags`)
+  - Global Search endpoint (`/api/v1/search`) across user records
+  - `TasksPage` (`/tasks`) with Kanban Board, List View, Calendar View, and project progress cards
+  - Live `Ctrl+K` Command Palette with debounced `/api/v1/search` and inline Quick Task / Quick Note modals
+
 ---
 
 ## 3. Remaining Features
 
-- **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create (in progress)
+- **M5:** NEXUS AI Engine & Chat Workspace (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -70,15 +77,16 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 46 files), `uv run pytest` (**13 passed**)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**17 passed** across 10 test files), `npm run build` (built)
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 59 files), `uv run pytest` (**16 passed**)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**19 passed** across 11 test files), `npm run build` (built)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M4 (Notes, Projects & Tasks + Live `Ctrl+K`)**:
-1. Projects & Tasks backend CRUD, filtering, status/priority management, deadlines, and project completion rollups (`/api/v1/projects`, `/api/v1/tasks`).
-2. Notes & Tags backend CRUD with PostgreSQL `tsvector` full-text search (`/api/v1/memory/notes`, `/api/v1/memory/tags`).
-3. Global search endpoint (`/api/v1/search`) + Task & Project Manager UI (`/tasks` with Kanban, List, Calendar views) + live `Ctrl+K` search and Quick Task/Quick Note creation.
+Implement **M5 (NEXUS AI Engine & Chat Workspace)**:
+1. Provider-independent AI core (`LLMProvider` interface, `ProviderRegistry` with Mock, OpenAI-compatible, Anthropic, Gemini, Ollama adapters).
+2. `PromptManager`, `ContextManager`, Conversations/Messages API, and SSE streaming responses.
+3. `ToolRegistry` with read tools and confirmation-gated write tools (`create_task`, `save_note`).
+4. NEXUS AI frontend (`/ai`) with conversation sidebar, Markdown/code highlighting, copy/regenerate, provider switcher, and tool confirmation cards.

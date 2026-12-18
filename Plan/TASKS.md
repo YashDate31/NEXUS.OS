@@ -52,10 +52,10 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M4-01 | Implement Projects & Tasks backend CRUD, filtering, status transitions, deadlines, and progress stats | Tasks & Projects | P0 | TODO | M2-02 | Cross-user isolation and status/priority filters pass pytest |
-| M4-02 | Implement Notes & Tags backend CRUD + PostgreSQL `tsvector` full-text search | Memory (Core) | P0 | TODO | M2-02 | Notes persist with tags, FTS works, cross-user access returns `404` |
-| M4-03 | Build Task & Project Manager UI (`/tasks`) with Kanban Board, List View, Calendar View, and project progress bars | Tasks & Projects | P0 | TODO | M4-01 | All 3 views update live state and persist changes to Postgres |
-| M4-04 | Wire Global Command Palette (`Ctrl+K`) live backend search (`/api/v1/search`) + Quick Task & Quick Note creation modals | Command Palette | P1 | TODO | M4-01, M4-02, M1-04 | `Ctrl+K` searches across modules and creates tasks/notes from any page |
+| M4-01 | Implement Projects & Tasks backend CRUD, filtering, status transitions, deadlines, and progress stats | Tasks & Projects | P0 | DONE | M2-02 | Cross-user isolation and status/priority filters pass pytest |
+| M4-02 | Implement Notes & Tags backend CRUD + PostgreSQL `tsvector` full-text search | Memory (Core) | P0 | DONE | M2-02 | Notes persist with tags, FTS works, cross-user access returns `404` |
+| M4-03 | Build Task & Project Manager UI (`/tasks`) with Kanban Board, List View, Calendar View, and project progress bars | Tasks & Projects | P0 | DONE | M4-01 | All 3 views update live state and persist changes to Postgres |
+| M4-04 | Wire Global Command Palette (`Ctrl+K`) live backend search (`/api/v1/search`) + Quick Task & Quick Note creation modals | Command Palette | P1 | DONE | M4-01, M4-02, M1-04 | `Ctrl+K` searches across modules and creates tasks/notes from any page |
 
 ---
 

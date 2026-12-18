@@ -8,6 +8,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M4 (Notes, Projects, Tasks & Live Ctrl+K):**
+  - Projects & Tasks CRUD, filtering, completion rollups, and cross-user isolation (`/api/v1/projects`, `/api/v1/tasks`)
+  - Neural Memory Notes & Tags CRUD + PostgreSQL FTS (`/api/v1/memory/notes`, `/api/v1/memory/tags`)
+  - Global cross-module search endpoint (`/api/v1/search`)
+  - `TasksPage` (`/tasks`) with Kanban Board, List View, and Calendar View
+  - Live `Ctrl+K` Command Palette search and inline Quick Task / Quick Note modals
 - **M3 (Command Center):**
   - `/api/v1/health/ready` dependency readiness probe for PostgreSQL and Redis
   - `/api/v1/dashboard` aggregation endpoint with user-scoped telemetry and isolation tests
