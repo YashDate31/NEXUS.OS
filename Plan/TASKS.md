@@ -43,8 +43,8 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M3-01 | Build backend `/api/v1/dashboard` aggregation endpoint (stats, pending tasks, AI activity, recent docs, activity feed, `/health/ready`) | Command Center | P0 | TODO | M2-03 | Endpoint returns live user-scoped aggregates verified by integration tests |
-| M3-02 | Build Command Center UI (`/`) with Bento glass cards, charts, quick actions, and live system status bar | Command Center | P0 | TODO | M3-01, M1-02 | Real database telemetry renders with loading/empty/error states and working quick actions |
+| M3-01 | Build backend `/api/v1/dashboard` aggregation endpoint (stats, pending tasks, AI activity, recent docs, activity feed, `/health/ready`) | Command Center | P0 | DONE | M2-03 | Endpoint returns live user-scoped aggregates verified by integration tests |
+| M3-02 | Build Command Center UI (`/`) with Bento glass cards, charts, quick actions, and live system status bar | Command Center | P0 | DONE | M3-01, M1-02 | Real database telemetry renders with loading/empty/error states and working quick actions |
 
 ---
 

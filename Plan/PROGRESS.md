@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M3 — Command Center  
-**Completed Milestones:** M0 (Foundation), M1 (Frontend Shell), M2 (Auth, Database & Security Core)  
-**Current Implementation Stage:** M2 verified and complete (16-table schema + Alembic, Argon2id/JWT/refresh rotation, encrypted user API keys, rate limiting, audit logs, Login/Register, ProtectedRoute, Settings module). Beginning M3 Command Center dashboard telemetry and quick actions.
+**Current Milestone:** M4 — Notes, Projects & Tasks  
+**Completed Milestones:** M0 (Foundation), M1 (Frontend Shell), M2 (Auth, Database & Security Core), M3 (Command Center)  
+**Current Implementation Stage:** M3 verified and complete (`/api/v1/health/ready`, `/api/v1/dashboard`, Command Center Bento UI with telemetry, quick actions, and system status). Beginning M4 Projects, Tasks (Kanban/List/Calendar), Notes/Tags FTS, and live `Ctrl+K` search.
 
 ---
 
@@ -40,11 +40,16 @@
   - `/api/v1/auth/*` and `/api/v1/users/me/*` endpoints (with masked-only API key responses)
   - Frontend typed API client (`refresh` mutex), `useAuthStore`, `/login`, `/register`, `ProtectedRoute`, `TopBar` sign-out, and `/settings` module
 
+- **M3 Complete:**
+  - `/api/v1/health/ready` dependency readiness probe (PostgreSQL & Redis)
+  - `/api/v1/dashboard` user-scoped telemetry aggregation API with cross-user isolation tests
+  - `CommandCenterPage` (`/`) Bento cockpit with metrics, quick actions, pending tasks, AI activity, recent documents, audit feed, and system status
+
 ---
 
 ## 3. Remaining Features
 
-- **M3:** Command Center (in progress)
+- **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -65,14 +70,15 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 40 files), `uv run pytest` (**11 passed**), `alembic upgrade/downgrade --sql` (verified)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**16 passed** across 9 test files), `npm run build` (built)
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 46 files), `uv run pytest` (**13 passed**)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**17 passed** across 10 test files), `npm run build` (built)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M3 (Command Center)**:
-1. Backend `/api/v1/health/ready` (DB + Redis readiness) and `/api/v1/dashboard` live telemetry aggregation (stats, pending tasks, AI activity, recent docs, activity feed).
-2. Frontend Command Center (`/`) Bento dashboard with live metrics, quick actions, pending tasks, recent documents, AI activity, and system health bar.
+Implement **M4 (Notes, Projects & Tasks + Live `Ctrl+K`)**:
+1. Projects & Tasks backend CRUD, filtering, status/priority management, deadlines, and project completion rollups (`/api/v1/projects`, `/api/v1/tasks`).
+2. Notes & Tags backend CRUD with PostgreSQL `tsvector` full-text search (`/api/v1/memory/notes`, `/api/v1/memory/tags`).
+3. Global search endpoint (`/api/v1/search`) + Task & Project Manager UI (`/tasks` with Kanban, List, Calendar views) + live `Ctrl+K` search and Quick Task/Quick Note creation.

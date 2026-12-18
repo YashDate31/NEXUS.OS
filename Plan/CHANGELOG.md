@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M3 (Command Center):**
+  - `/api/v1/health/ready` dependency readiness probe for PostgreSQL and Redis
+  - `/api/v1/dashboard` aggregation endpoint with user-scoped telemetry and isolation tests
+  - `CommandCenterPage` Bento dashboard with live stats, pending tasks, AI/Vault/activity feeds, quick actions, and system status bar
 - **M2 (Auth, Database & Security Core):**
   - 16 SQLAlchemy 2.0 async ORM models (`users`, `user_sessions`, `user_settings`, `activity_logs`, `conversations`, `messages`, `tags`, `notes`, `note_tags`, `projects`, `tasks`, `documents`, `document_chunks`, `workflows`, `workflow_runs`, `workflow_logs`) and Alembic `0001_initial_schema` with pgvector HNSW + GIN indexes
   - Argon2id hashing, JWT access tokens, rotating hashed refresh sessions, Fernet API key encryption, sliding-window rate limiter, and audit logging
