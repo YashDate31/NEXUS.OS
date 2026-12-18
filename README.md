@@ -47,16 +47,25 @@
 cp .env.example .env
 ```
 
-### 3. Start Infrastructure (PostgreSQL + Redis)
+### 3. Start Infrastructure & Full Stack (Docker Compose)
 ```bash
-docker compose up -d postgres redis
+docker compose up --build
 ```
+This boots:
+- **PostgreSQL 16 + `pgvector`** (`postgres:5432`)
+- **Redis 7** (`redis:6379`)
+- **FastAPI Backend** (`api:8000`)
+- **ARQ Background Worker** (`nexus-worker`)
+- **Nginx + React SPA** (`web:3000`)
 
 ### 4. Backend Setup (`apps/api`)
 ```bash
 cd apps/api
 uv sync
+uv run alembic upgrade head
 uv run uvicorn nexus_api.main:app --reload --port 8000
+# Optional scheduled automation worker:
+uv run arq nexus_api.worker.main.WorkerSettings
 ```
 
 ### 5. Frontend Setup (`apps/web`)
@@ -64,6 +73,13 @@ uv run uvicorn nexus_api.main:app --reload --port 8000
 cd apps/web
 npm install
 npm run dev
+```
+
+### 6. End-to-End Tests (`tests/e2e`)
+```bash
+cd tests/e2e
+npm install
+npx playwright test
 ```
 
 ---
@@ -91,4 +107,4 @@ nexus-os/
 
 NEXUS.OS is designed as a living open-source operating system with clean registry-based extension points so multiple contributors can ship features daily without stepping on each other.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before opening a pull request.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [Plan/AGENTS.md](Plan/AGENTS.md), and the [Plugin & Extension SDK Guide](docs/plugins/README.md) before opening a pull request.
