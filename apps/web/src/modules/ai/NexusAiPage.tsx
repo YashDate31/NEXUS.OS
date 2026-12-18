@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorPanel } from "@/components/feedback/ErrorPanel";
@@ -62,22 +62,18 @@ export function NexusAiPage() {
     queryFn: () => apiRequest<ConversationRead[]>("/ai/conversations"),
   });
 
-  useEffect(() => {
-    const list = conversationsQuery.data ?? [];
-    if (!activeConvId && list.length > 0) {
-      setActiveConvId(list[0].id);
-    }
-  }, [activeConvId, conversationsQuery.data]);
+  const effectiveConvId =
+    activeConvId ?? conversationsQuery.data?.[0]?.id ?? null;
 
   const messagesQuery = useQuery({
-    queryKey: ["ai-messages", activeConvId],
-    enabled: Boolean(activeConvId),
+    queryKey: ["ai-messages", effectiveConvId],
+    enabled: Boolean(effectiveConvId),
     queryFn: () =>
-      apiRequest<MessageRead[]>(`/ai/conversations/${activeConvId}/messages`),
+      apiRequest<MessageRead[]>(`/ai/conversations/${effectiveConvId}/messages`),
   });
 
   const activeConv = (conversationsQuery.data ?? []).find(
-    (c) => c.id === activeConvId,
+    (c) => c.id === effectiveConvId,
   );
 
   const createConvMutation = useMutation({
@@ -119,7 +115,7 @@ export function NexusAiPage() {
     mutationFn: (id: string) =>
       apiRequest<void>(`/ai/conversations/${id}`, { method: "DELETE" }),
     onSuccess: (_res, deletedId) => {
-      if (activeConvId === deletedId) setActiveConvId(null);
+      if (effectiveConvId === deletedId) setActiveConvId(null);
       queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
   });
@@ -139,7 +135,7 @@ export function NexusAiPage() {
         { method: "POST" },
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ai-messages", activeConvId] });
+      queryClient.invalidateQueries({ queryKey: ["ai-messages", effectiveConvId] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["notes"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
@@ -212,7 +208,7 @@ export function NexusAiPage() {
       setStreamingText("");
       setStreamingTools([]);
       setStreamingCitations([]);
-      queryClient.invalidateQueries({ queryKey: ["ai-messages", activeConvId] });
+      queryClient.invalidateQueries({ queryKey: ["ai-messages", effectiveConvId] });
       queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     }
   };
@@ -221,7 +217,7 @@ export function NexusAiPage() {
     e.preventDefault();
     if (!prompt.trim() || isStreaming) return;
 
-    let targetId = activeConvId;
+    let targetId = effectiveConvId;
     if (!targetId) {
       const created = await createConvMutation.mutateAsync();
       targetId = created.id;
@@ -274,7 +270,7 @@ export function NexusAiPage() {
                 key={conv.id}
                 className={cn(
                   "group flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition-colors",
-                  conv.id === activeConvId
+                  conv.id === effectiveConvId
                     ? "border-[#A855F7]/50 bg-[#A855F7]/15 text-[#F5F3FF]"
                     : "border-transparent bg-[#10101A]/70 text-[#9693A7] hover:border-[#29263A] hover:text-[#F5F3FF]",
                 )}
@@ -356,7 +352,7 @@ export function NexusAiPage() {
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {streamError ? <ErrorPanel message={streamError} /> : null}
 
-          {!activeConvId ? (
+          {!effectiveConvId ? (
             <EmptyState
               icon={<Bot className="h-6 w-6" />}
               title="Ready for NEXUS AI"
@@ -406,9 +402,9 @@ export function NexusAiPage() {
                         aria-label="Regenerate response"
                         disabled={isStreaming}
                         onClick={() =>
-                          activeConvId &&
+                          effectiveConvId &&
                           consumeSseStream(
-                            `/ai/conversations/${activeConvId}/regenerate`,
+                            `/ai/conversations/${effectiveConvId}/regenerate`,
                           )
                         }
                         className="rounded p-1 text-[#9693A7] hover:bg-[#151521] hover:text-[#F5F3FF] disabled:opacity-40"
@@ -456,13 +452,13 @@ export function NexusAiPage() {
                     <pre className="mt-2 overflow-x-auto font-mono text-[11px] text-[#F5F3FF]">
                       {JSON.stringify(tc.arguments, null, 2)}
                     </pre>
-                    {tc.status === "pending_confirmation" && activeConvId ? (
+                    {tc.status === "pending_confirmation" && effectiveConvId ? (
                       <div className="mt-3 flex gap-2">
                         <NeonButton
                           size="sm"
                           onClick={() =>
                             toolDecisionMutation.mutate({
-                              convId: activeConvId,
+                              convId: effectiveConvId,
                               callId: tc.id,
                               approve: true,
                             })
@@ -476,7 +472,7 @@ export function NexusAiPage() {
                           variant="danger"
                           onClick={() =>
                             toolDecisionMutation.mutate({
-                              convId: activeConvId,
+                              convId: effectiveConvId,
                               callId: tc.id,
                               approve: false,
                             })
