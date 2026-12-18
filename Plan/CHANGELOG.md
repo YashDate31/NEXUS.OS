@@ -8,6 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M7 (Data Vault & Document Intelligence):**
+  - `ParserRegistry` (PDF, TXT, MD, DOCX), magic-byte validation, `LocalStorageBackend`, and semantic text chunker
+  - `/api/v1/vault/*` upload, folder/query listing, preview, download, chunk search, and AI document Q&A with citations
+  - `DataVaultPage` (`/vault`) with upload, folder filters, extracted preview, and Q&A drawer
+- **M6 (Neural Memory & Semantic Search):**
+  - `EmbeddingService` and `RetrievalService` (hybrid FTS + cosine similarity)
+  - Auto-embedding on note save, `/api/v1/memory/search`, `/notes/{id}/related`, and `/graph`
+  - Live RAG citations in NEXUS AI conversations
+  - `NeuralMemoryPage` (`/memory`) with Markdown editor/preview, FTS/Semantic toggle, Related Memory sidebar, and SVG `KnowledgeGraphCanvas`
 - **M5 (NEXUS AI Engine & Chat Workspace):**
   - Provider-independent `LLMProvider`/`EmbeddingProvider` adapters (`Mock`, `OpenAI`-compatible, `Ollama`, `Anthropic`, `Gemini`) and `ProviderRegistry`
   - `PromptManager`, `ContextManager`, and confirmation-gated `ToolRegistry`

@@ -74,10 +74,10 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M6-01 | Implement `EmbeddingService` (configurable model + ARQ background embedding job on note save) and `RetrievalService` (Hybrid FTS + pgvector RRF) | Neural Memory | P0 | TODO | M4-02, M5-01 | Notes auto-embed in background; semantic & hybrid search return ranked results |
-| M6-02 | Build Related Notes & Knowledge Graph backend endpoint (`/api/v1/memory/graph`) | Neural Memory | P1 | TODO | M6-01 | Returns nodes (notes/tags) and edges (tags/semantic similarity) scoped to user |
-| M6-03 | Build Neural Memory Frontend (`/memory`) with Markdown editor, tags/categories, semantic search toggle, related panel, and interactive Knowledge Graph | Neural Memory | P0 | TODO | M6-01, M6-02 | Users can edit notes, switch FTS/Semantic search, and explore the knowledge graph |
-| M6-04 | Integrate Neural Memory RAG into NEXUS AI conversations with source citations | AI + Memory | P0 | TODO | M5-02, M6-01 | AI responses cite relevant authorized user notes |
+| M6-01 | Implement `EmbeddingService` (configurable model + ARQ background embedding job on note save) and `RetrievalService` (Hybrid FTS + pgvector RRF) | Neural Memory | P0 | DONE | M4-02, M5-01 | Notes auto-embed in background; semantic & hybrid search return ranked results |
+| M6-02 | Build Related Notes & Knowledge Graph backend endpoint (`/api/v1/memory/graph`) | Neural Memory | P1 | DONE | M6-01 | Returns nodes (notes/tags) and edges (tags/semantic similarity) scoped to user |
+| M6-03 | Build Neural Memory Frontend (`/memory`) with Markdown editor, tags/categories, semantic search toggle, related panel, and interactive Knowledge Graph | Neural Memory | P0 | DONE | M6-01, M6-02 | Users can edit notes, switch FTS/Semantic search, and explore the knowledge graph |
+| M6-04 | Integrate Neural Memory RAG into NEXUS AI conversations with source citations | AI + Memory | P0 | DONE | M5-02, M6-01 | AI responses cite relevant authorized user notes |
 
 ---
 
@@ -85,9 +85,9 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M7-01 | Build secure upload API + `StorageBackend` + `ParserRegistry` (PDF, TXT, MD, DOCX) + ARQ chunk/embed worker pipeline | Data Vault | P0 | TODO | M6-01 | Uploaded PDF/TXT/MD/DOCX files validate, parse, chunk, and index asynchronously |
-| M7-02 | Build document search & document-scoped RAG Q&A with chunk-level source references | Data Vault | P0 | TODO | M7-01, M5-02 | Document Q&A returns grounded answers with file + chunk citations |
-| M7-03 | Build Data Vault Frontend (`/vault`) with drag-drop uploader, folder/tag organization, document previewer, search, and AI document Q&A drawer | Data Vault | P0 | TODO | M7-01, M7-02 | Users can upload, preview, search, and interrogate documents with citations |
+| M7-01 | Build secure upload API + `StorageBackend` + `ParserRegistry` (PDF, TXT, MD, DOCX) + ARQ chunk/embed worker pipeline | Data Vault | P0 | DONE | M6-01 | Uploaded PDF/TXT/MD/DOCX files validate, parse, chunk, and index asynchronously |
+| M7-02 | Build document search & document-scoped RAG Q&A with chunk-level source references | Data Vault | P0 | DONE | M7-01, M5-02 | Document Q&A returns grounded answers with file + chunk citations |
+| M7-03 | Build Data Vault Frontend (`/vault`) with drag-drop uploader, folder/tag organization, document previewer, search, and AI document Q&A drawer | Data Vault | P0 | DONE | M7-01, M7-02 | Users can upload, preview, search, and interrogate documents with citations |
 
 ---
 

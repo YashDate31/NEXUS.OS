@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M6 — Neural Memory & Semantic Search  
-**Completed Milestones:** M0 (Foundation), M1 (Shell), M2 (Auth & DB), M3 (Command Center), M4 (Tasks/Notes/Ctrl+K), M5 (NEXUS AI)  
-**Current Implementation Stage:** M5 verified and complete (provider-independent AI adapters, Prompt/Context managers, ToolRegistry with confirmation gating, SSE streaming `/api/v1/ai/*`, and `NexusAiPage` UI). Beginning M6 `EmbeddingService`, `RetrievalService` (Hybrid FTS + vector), Knowledge Graph, and Neural Memory UI.
+**Current Milestone:** M8 — Automation Studio  
+**Completed Milestones:** M0–M7 (Foundation, Shell, Auth/DB, Command Center, Tasks/Notes/Ctrl+K, NEXUS AI, Neural Memory, Data Vault)  
+**Current Implementation Stage:** M7 verified and complete (PDF/TXT/MD/DOCX `ParserRegistry`, magic-byte validation, `LocalStorageBackend`, chunking & embeddings, preview, search, AI Q&A with citations, and `DataVaultPage`). Beginning M8 Automation Studio DAG engine, node registry, ARQ worker, and visual editor.
 
 ---
 
@@ -58,11 +58,22 @@
   - `/api/v1/ai/*` SSE streaming, regenerate, and tool confirm/reject endpoints
   - `NexusAiPage` (`/ai`) with conversation sidebar, `MarkdownContent` code blocks, copy/regenerate, provider switcher, citations, and tool approval cards
 
+- **M6 Complete:**
+  - `EmbeddingService` and `RetrievalService` (hybrid keyword + cosine similarity)
+  - Auto-embedding on note create/update + `/api/v1/memory/search`, `/notes/{id}/related`, `/graph`
+  - Live Neural Memory RAG citations wired into NEXUS AI streaming responses
+  - `NeuralMemoryPage` (`/memory`) with Markdown editor/preview, FTS vs Semantic search toggle, Related Memory panel, and interactive SVG `KnowledgeGraphCanvas`
+
+- **M7 Complete:**
+  - `ParserRegistry` (PDF via `pypdf`, DOCX via `python-docx`, TXT, MD) + `LocalStorageBackend` + overlap chunker
+  - `/api/v1/vault/documents`, `/search`, `/download`, and `/documents/{id}/ask` AI Q&A with chunk citations
+  - `DataVaultPage` (`/vault`) with folder filtering, upload, extracted preview, semantic chunk search, and Q&A panel
+
 ---
 
 ## 3. Remaining Features
 
-- **M6:** Neural Memory Semantic Search & Knowledge Graph + RAG (in progress)
+- **M8:** Automation Studio (Visual DAG Editor & Worker Engine) (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -83,16 +94,15 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 74 files), `uv run pytest` (**20 passed**)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**20 passed** across 12 test files), `npm run build` (built)
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 83 files), `uv run pytest` (**22 passed**)
+- `apps/web`: `npm run lint` (passed, 0 warnings), `npm run typecheck` (passed), `npm run test` (**22 passed** across 14 test files), `npm run build` (built in 2.87s)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M6 (Neural Memory & Semantic Search)**:
-1. `EmbeddingService` and `RetrievalService` (hybrid FTS + cosine similarity RRF across notes and chunks).
-2. Related notes & Knowledge Graph endpoint (`/api/v1/memory/graph`, `/api/v1/memory/notes/{id}/related`, `/api/v1/memory/search`).
-3. Neural Memory Frontend (`/memory`) with Markdown editor, tags/categories, FTS/Semantic search toggle, related notes panel, and interactive Knowledge Graph.
-4. Wire `RetrievalService` into `AIChatService` for live RAG citations in NEXUS AI.
+Implement **M8 (Automation Studio)**:
+1. `NodeRegistry` (`trigger.manual`, `trigger.schedule`, `ai.prompt`, `condition.branch`, `task.create`, `note.save`) + DAG cycle validator + safe declarative expression evaluator.
+2. `WorkflowEngine`, `workflow_runs` & `workflow_logs` persistence, and ARQ background worker entrypoint (`nexus_api.worker`).
+3. Automation Studio Frontend (`/automation`) with visual node canvas, node inspector, run trigger, and execution history/logs.
