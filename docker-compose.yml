@@ -60,6 +60,28 @@ services:
       timeout: 5s
       retries: 5
 
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    container_name: nexus-worker
+    restart: unless-stopped
+    command: ["uv", "run", "--no-sync", "arq", "nexus_api.worker.main.WorkerSettings"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-nexus}:${POSTGRES_PASSWORD:-nexus_dev_password}@postgres:5432/${POSTGRES_DB:-nexus_os}
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_LOCAL_PATH: /app/storage/vault
+    volumes:
+      - nexus_vaultdata:/app/storage/vault
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   web:
     build:
       context: .
