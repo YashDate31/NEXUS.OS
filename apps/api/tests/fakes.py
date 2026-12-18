@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from nexus_api.modules.ai_chat.models import Conversation, Message
 from nexus_api.modules.audit.models import ActivityLog
 from nexus_api.modules.auth.models import User, UserSession, UserSettings
+from nexus_api.modules.automation.models import Workflow, WorkflowLog, WorkflowRun
 from nexus_api.modules.dashboard.schemas import (
     DashboardStats,
     PendingTaskItem,
@@ -742,6 +743,145 @@ class InMemoryVaultRepo:
     async def delete_document(self, *, doc: Document) -> None:
         self.documents.pop(doc.id, None)
         self.chunks.pop(doc.id, None)
+
+
+class InMemoryAutomationRepo:
+    """In-memory Automation Studio repository matching AutomationRepoProtocol."""
+
+    def __init__(self) -> None:
+        self.workflows: dict[UUID, Workflow] = {}
+        self.runs: dict[UUID, WorkflowRun] = {}
+
+    async def list_workflows(self, *, user_id: UUID) -> list[Workflow]:
+        items = [w for w in self.workflows.values() if w.user_id == user_id]
+        items.sort(key=lambda w: w.updated_at, reverse=True)
+        return items
+
+    async def get_workflow(self, *, user_id: UUID, workflow_id: UUID) -> Workflow | None:
+        w = self.workflows.get(workflow_id)
+        return w if w and w.user_id == user_id else None
+
+    async def create_workflow(
+        self,
+        *,
+        user_id: UUID,
+        name: str,
+        description: str | None,
+        trigger_type: str,
+        schedule_cron: str | None,
+        is_active: bool,
+        nodes: list[dict[str, Any]],
+        edges: list[dict[str, Any]],
+    ) -> Workflow:
+        now = datetime.now(UTC)
+        wf = Workflow(
+            id=uuid4(),
+            user_id=user_id,
+            name=name.strip(),
+            description=description.strip() if description else None,
+            trigger_type=trigger_type,
+            schedule_cron=schedule_cron,
+            is_active=is_active,
+            nodes=nodes,
+            edges=edges,
+            created_at=now,
+            updated_at=now,
+        )
+        self.workflows[wf.id] = wf
+        return wf
+
+    async def update_workflow(
+        self,
+        *,
+        wf: Workflow,
+        name: str | None = None,
+        description: str | None = None,
+        trigger_type: str | None = None,
+        schedule_cron: str | None = None,
+        is_active: bool | None = None,
+        nodes: list[dict[str, Any]] | None = None,
+        edges: list[dict[str, Any]] | None = None,
+    ) -> Workflow:
+        if name is not None:
+            wf.name = name.strip()
+        if description is not None:
+            wf.description = description.strip() or None
+        if trigger_type is not None:
+            wf.trigger_type = trigger_type
+        if schedule_cron is not None:
+            wf.schedule_cron = schedule_cron
+        if is_active is not None:
+            wf.is_active = is_active
+        if nodes is not None:
+            wf.nodes = nodes
+        if edges is not None:
+            wf.edges = edges
+        wf.updated_at = datetime.now(UTC)
+        return wf
+
+    async def delete_workflow(self, *, wf: Workflow) -> None:
+        self.workflows.pop(wf.id, None)
+
+    async def create_run(
+        self, *, workflow: Workflow, user_id: UUID, trigger_source: str
+    ) -> WorkflowRun:
+        now = datetime.now(UTC)
+        run = WorkflowRun(
+            id=uuid4(),
+            workflow_id=workflow.id,
+            user_id=user_id,
+            status="running",
+            trigger_source=trigger_source,
+            started_at=now,
+            finished_at=None,
+            error_message=None,
+            context={},
+            logs=[],
+            created_at=now,
+            updated_at=now,
+        )
+        self.runs[run.id] = run
+        return run
+
+    async def finalize_run(
+        self,
+        *,
+        run: WorkflowRun,
+        status: str,
+        context: dict[str, Any],
+        logs: list[dict[str, Any]],
+        error_message: str | None = None,
+    ) -> WorkflowRun:
+        now = datetime.now(UTC)
+        run.status = status
+        run.finished_at = now
+        run.context = context
+        run.error_message = error_message
+        run.logs = [
+            WorkflowLog(
+                id=uuid4(),
+                run_id=run.id,
+                user_id=run.user_id,
+                node_id=str(entry["node_id"]),
+                node_type=str(entry["node_type"]),
+                status=str(entry["status"]),
+                input_data=dict(entry.get("input_data", {})),
+                output_data=dict(entry.get("output_data", {})),
+                error_message=entry.get("error_message"),
+                duration_ms=int(entry.get("duration_ms", 0)),
+                created_at=now,
+                updated_at=now,
+            )
+            for entry in logs
+        ]
+        return run
+
+    async def list_runs(self, *, user_id: UUID, workflow_id: UUID) -> list[WorkflowRun]:
+        items = [
+            r for r in self.runs.values() if r.workflow_id == workflow_id and r.user_id == user_id
+        ]
+        items.sort(key=lambda r: r.created_at, reverse=True)
+        return items
 
 
 class InMemoryAIChatRepo:
