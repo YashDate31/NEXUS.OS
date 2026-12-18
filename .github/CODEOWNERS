@@ -1,0 +1,8 @@
+# NEXUS.OS Code Owners
+* @YashDate31
+
+# Critical security & architecture boundaries
+/apps/api/src/nexus_api/core/ @YashDate31
+/apps/api/alembic/ @YashDate31
+/DECISIONS.md @YashDate31
+/AGENTS.md @YashDate31
