@@ -8,6 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M9 & M10 (QA, E2E, Docker Worker & Plugin SDK Docs):**
+  - Playwright E2E workspace suite (`tests/e2e/nexus.spec.ts`, `playwright.config.ts`)
+  - ARQ `worker` service in `docker-compose.yml` and Alembic bundling in `infra/docker/api.Dockerfile`
+  - Contributor Plugin & Extension SDK guide (`docs/plugins/README.md`) and updated `README.md`
+- **M8 (Automation Studio):**
+  - `NodeRegistry`, topological DAG cycle validator, safe `{{node.field}}` interpolation, declarative conditions, and `WorkflowEngine`
+  - `/api/v1/automation/*` workflow CRUD, run trigger, step logs, and ARQ worker (`nexus_api.worker.main.WorkerSettings`)
+  - `AutomationStudioPage` (`/automation`) with visual node canvas, node inspector, edge connector, and execution history
 - **M7 (Data Vault & Document Intelligence):**
   - `ParserRegistry` (PDF, TXT, MD, DOCX), magic-byte validation, `LocalStorageBackend`, and semantic text chunker
   - `/api/v1/vault/*` upload, folder/query listing, preview, download, chunk search, and AI document Q&A with citations

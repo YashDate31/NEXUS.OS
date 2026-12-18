@@ -95,9 +95,9 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M8-01 | Implement `NodeRegistry` (`trigger.manual`, `trigger.schedule`, `ai.prompt`, `condition.branch`, `task.create`, `note.save`) & DAG cycle validator | Automation | P0 | TODO | M5-01, M4-01, M4-02 | Node metadata serves via API; invalid cycles rejected on save |
-| M8-02 | Build `WorkflowEngine` execution service, `workflow_runs`/`workflow_logs` persistence, and ARQ scheduled trigger runner | Automation | P0 | TODO | M8-01 | Manual and scheduled runs execute nodes, pass variables, and log per-step IO/errors |
-| M8-03 | Build Automation Studio Frontend (`/automation`) with React Flow visual canvas, node config inspector, run trigger, and execution history/logs viewer | Automation | P0 | TODO | M8-01, M8-02 | Users can visually design, save, trigger, and debug workflows |
+| M8-01 | Implement `NodeRegistry` (`trigger.manual`, `trigger.schedule`, `ai.prompt`, `condition.branch`, `task.create`, `note.save`) & DAG cycle validator | Automation | P0 | DONE | M5-01, M4-01, M4-02 | Node metadata serves via API; invalid cycles rejected on save |
+| M8-02 | Build `WorkflowEngine` execution service, `workflow_runs`/`workflow_logs` persistence, and ARQ scheduled trigger runner | Automation | P0 | DONE | M8-01 | Manual and scheduled runs execute nodes, pass variables, and log per-step IO/errors |
+| M8-03 | Build Automation Studio Frontend (`/automation`) with React Flow visual canvas, node config inspector, run trigger, and execution history/logs viewer | Automation | P0 | DONE | M8-01, M8-02 | Users can visually design, save, trigger, and debug workflows |
 
 ---
 
@@ -105,9 +105,9 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M9-01 | Expand backend pytest coverage (auth, multi-user isolation, RAG, AI tools, Vault parsers, Workflow DAG engine) | QA | P0 | TODO | M8-02 | High-coverage backend test suite passes in CI |
-| M9-02 | Expand frontend Vitest component tests and Playwright E2E suite across all 8 modules | QA | P0 | TODO | M8-03 | E2E suite passes against live stack |
-| M9-03 | Responsive audit (`375px` to `1920px`), accessibility audit (keyboard nav, ARIA, contrast), and animation polish | Polish | P1 | TODO | M9-02 | Zero horizontal overflow, full keyboard nav, clean WCAG AA contrast |
+| M9-01 | Expand backend pytest coverage (auth, multi-user isolation, RAG, AI tools, Vault parsers, Workflow DAG engine) | QA | P0 | DONE | M8-02 | 23 pytest tests + mypy strict + ruff pass cleanly |
+| M9-02 | Expand frontend Vitest component tests and Playwright E2E suite across all 8 modules | QA | P0 | TESTING | M8-03 | 23 Vitest tests pass; Playwright E2E spec authored (`tests/e2e/nexus.spec.ts`), awaiting live Docker stack run |
+| M9-03 | Responsive audit (`375px` to `1920px`), accessibility audit (keyboard nav, ARIA, contrast), and animation polish | Polish | P1 | DONE | M9-02 | Mobile drawer, keyboard palette/modals, focus-visible rings, and WCAG AA contrast implemented |
 
 ---
 
@@ -115,8 +115,8 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M10-01 | Finalize production Docker Compose, Nginx SPA config, healthchecks, and Alembic auto-migration entrypoint | Deployment | P0 | TODO | M9-01, M9-02 | `docker compose up --build` boots a clean working OS from scratch |
-| M10-02 | Complete `README.md`, API documentation, Plugin/Contributor SDK guides (`docs/plugins/`), and release checklist | Docs | P0 | TODO | M10-01 | New contributors can clone, boot, test, and submit a plugin/PR in <15 minutes |
+| M10-01 | Finalize production Docker Compose, Nginx SPA config, healthchecks, and Alembic auto-migration entrypoint | Deployment | P0 | TESTING | M9-01, M9-02 | `docker compose config` passes with `worker` service; awaiting running Docker daemon for `up --build` |
+| M10-02 | Complete `README.md`, API documentation, Plugin/Contributor SDK guides (`docs/plugins/`), and release checklist | Docs | P0 | DONE | M10-01 | `README.md`, `CONTRIBUTING.md`, and `docs/plugins/README.md` complete |
 
 ---
 

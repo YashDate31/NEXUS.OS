@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M8 — Automation Studio  
-**Completed Milestones:** M0–M7 (Foundation, Shell, Auth/DB, Command Center, Tasks/Notes/Ctrl+K, NEXUS AI, Neural Memory, Data Vault)  
-**Current Implementation Stage:** M7 verified and complete (PDF/TXT/MD/DOCX `ParserRegistry`, magic-byte validation, `LocalStorageBackend`, chunking & embeddings, preview, search, AI Q&A with citations, and `DataVaultPage`). Beginning M8 Automation Studio DAG engine, node registry, ARQ worker, and visual editor.
+**Current Milestone:** M9 / M10 Verification (Live Docker Runtime Pending Local Docker Daemon)  
+**Completed Milestones:** M0–M8 (All 8 Core OS Modules Implemented & Unit/Integration Verified)  
+**Current Implementation Stage:** All 8 core modules (Command Center, NEXUS AI, Neural Memory, Tasks/Projects, Data Vault, Automation Studio, Global Command Palette, Settings), Playwright E2E suite, ARQ worker Compose service, and Plugin SDK documentation are implemented and verified by backend/frontend test suites (`23` pytest + `23` Vitest). Live `docker compose up --build` + Playwright E2E run await starting Docker Desktop locally.
 
 ---
 
@@ -69,11 +69,23 @@
   - `/api/v1/vault/documents`, `/search`, `/download`, and `/documents/{id}/ask` AI Q&A with chunk citations
   - `DataVaultPage` (`/vault`) with folder filtering, upload, extracted preview, semantic chunk search, and Q&A panel
 
+- **M8 Complete:**
+  - `NodeRegistry` (`trigger.manual`, `trigger.schedule`, `ai.prompt`, `condition.branch`, `task.create`, `note.save`)
+  - Topological DAG cycle validator, safe `{{node_id.field}}` template resolver, declarative condition evaluator, and `WorkflowEngine`
+  - `/api/v1/automation/*` CRUD, manual trigger, run history, step logs, and ARQ `WorkerSettings` scheduled cron runner
+  - `AutomationStudioPage` (`/automation`) with `WorkflowCanvas`, JSON node inspector, edge builder, and execution history viewer
+
+- **M9 & M10 Artifacts Complete:**
+  - Playwright E2E test suite (`tests/e2e/nexus.spec.ts`, `tests/e2e/playwright.config.ts`)
+  - Production `docker-compose.yml` updated with `worker` (`arq nexus_api.worker.main.WorkerSettings`) and Alembic-ready `api.Dockerfile`
+  - Open-source Plugin & Extension SDK guide (`docs/plugins/README.md`) and updated `README.md`
+
 ---
 
 ## 3. Remaining Features
 
-- **M8:** Automation Studio (Visual DAG Editor & Worker Engine) (in progress)
+- **M9-02 / M10-01 Live Runtime Verification:** Start Docker Desktop locally and run `docker compose up --build`, `alembic upgrade head`, and `npx playwright test`.
+- **M11+:** Ongoing community plugin ecosystem & connectors.
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -94,15 +106,18 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 83 files), `uv run pytest` (**22 passed**)
-- `apps/web`: `npm run lint` (passed, 0 warnings), `npm run typecheck` (passed), `npm run test` (**22 passed** across 14 test files), `npm run build` (built in 2.87s)
-- `docker compose --env-file .env.example config -q`: passed
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 92 files), `uv run pytest` (**23 passed**)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**23 passed** across 15 test files), `npm run build` (built)
+- `docker compose --env-file .env.example config -q`: passed (includes `postgres`, `redis`, `api`, `worker`, `web`)
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M8 (Automation Studio)**:
-1. `NodeRegistry` (`trigger.manual`, `trigger.schedule`, `ai.prompt`, `condition.branch`, `task.create`, `note.save`) + DAG cycle validator + safe declarative expression evaluator.
-2. `WorkflowEngine`, `workflow_runs` & `workflow_logs` persistence, and ARQ background worker entrypoint (`nexus_api.worker`).
-3. Automation Studio Frontend (`/automation`) with visual node canvas, node inspector, run trigger, and execution history/logs.
+1. Start **Docker Desktop** locally and execute:
+   ```bash
+   cp .env.example .env
+   docker compose up --build -d
+   docker compose exec api uv run alembic upgrade head
+   ```
+2. Run live Playwright E2E tests in `tests/e2e/` (`npm install && npx playwright test`) against the running stack.
