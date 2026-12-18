@@ -632,6 +632,118 @@ class InMemorySearchRepo:
         return results[: limit_per_type * 2]
 
 
+class InMemoryVaultRepo:
+    """In-memory Data Vault repository matching VaultRepoProtocol."""
+
+    def __init__(self) -> None:
+        self.documents: dict[UUID, Document] = {}
+        self.chunks: dict[UUID, list[DocumentChunk]] = {}
+
+    async def list_documents(
+        self, *, user_id: UUID, folder: str | None = None, query: str | None = None
+    ) -> list[Document]:
+        items = [d for d in self.documents.values() if d.user_id == user_id]
+        if folder and folder != "all":
+            items = [d for d in items if d.folder == folder]
+        if query and query.strip():
+            q = query.strip().lower()
+            items = [d for d in items if q in d.original_filename.lower() or q in d.folder.lower()]
+        items.sort(key=lambda d: d.created_at, reverse=True)
+        return items
+
+    async def get_document(self, *, user_id: UUID, document_id: UUID) -> Document | None:
+        d = self.documents.get(document_id)
+        return d if d and d.user_id == user_id else None
+
+    async def create_document(
+        self,
+        *,
+        user_id: UUID,
+        filename: str,
+        original_filename: str,
+        mime_type: str,
+        size_bytes: int,
+        storage_key: str,
+        folder: str,
+    ) -> Document:
+        now = datetime.now(UTC)
+        doc = Document(
+            id=uuid4(),
+            user_id=user_id,
+            filename=filename,
+            original_filename=original_filename,
+            mime_type=mime_type,
+            size_bytes=size_bytes,
+            storage_key=storage_key,
+            folder=folder,
+            status="pending",
+            extracted_metadata={},
+            error_message=None,
+            created_at=now,
+            updated_at=now,
+        )
+        self.documents[doc.id] = doc
+        self.chunks[doc.id] = []
+        return doc
+
+    async def mark_indexed(
+        self,
+        *,
+        doc: Document,
+        metadata: dict[str, object],
+        chunks: list[tuple[int, str, list[float], str]],
+    ) -> Document:
+        now = datetime.now(UTC)
+        doc.status = "indexed"
+        doc.extracted_metadata = dict(metadata)
+        doc.error_message = None
+        doc.updated_at = now
+        self.chunks[doc.id] = [
+            DocumentChunk(
+                id=uuid4(),
+                document_id=doc.id,
+                user_id=doc.user_id,
+                chunk_index=idx,
+                content=text,
+                token_count=len(text.split()),
+                metadata_json={},
+                embedding=vec,
+                embedding_model=model,
+                created_at=now,
+                updated_at=now,
+            )
+            for idx, text, vec, model in chunks
+        ]
+        return doc
+
+    async def mark_failed(self, *, doc: Document, error_message: str) -> Document:
+        doc.status = "failed"
+        doc.error_message = error_message
+        return doc
+
+    async def list_chunks_for_document(
+        self, *, user_id: UUID, document_id: UUID
+    ) -> list[DocumentChunk]:
+        return [c for c in self.chunks.get(document_id, []) if c.user_id == user_id]
+
+    async def list_chunks_for_user(
+        self, *, user_id: UUID, document_id: UUID | None = None
+    ) -> list[tuple[DocumentChunk, Document]]:
+        out: list[tuple[DocumentChunk, Document]] = []
+        for doc_id, chunk_list in self.chunks.items():
+            if document_id is not None and doc_id != document_id:
+                continue
+            doc = self.documents.get(doc_id)
+            if doc and doc.user_id == user_id:
+                for c in chunk_list:
+                    out.append((c, doc))
+        return out
+
+    async def delete_document(self, *, doc: Document) -> None:
+        self.documents.pop(doc.id, None)
+        self.chunks.pop(doc.id, None)
+
+
 class InMemoryAIChatRepo:
     """In-memory AI Conversation & Message repository matching AIChatRepoProtocol."""
 
