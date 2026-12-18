@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import App from "./App";
 
-describe("App bootstrap", () => {
-  it("renders the NEXUS.OS boot identity", () => {
+describe("App shell bootstrap", () => {
+  it("renders the NEXUS.OS shell and Command Center route", () => {
     render(<App />);
-    expect(screen.getByText(/NEXUS\.OS \/\/ SYSTEM BOOT/i)).toBeInTheDocument();
+    expect(screen.getByText("NEXUS.OS")).toBeInTheDocument();
     expect(
-      screen.getByText(/Think\. Connect\. Automate\. Evolve\./i),
+      screen.getByRole("heading", { level: 1, name: "Command Center" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Command Center" }),
     ).toBeInTheDocument();
   });
 });
