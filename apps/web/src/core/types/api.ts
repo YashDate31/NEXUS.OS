@@ -64,3 +64,53 @@ export interface ActivityLogRead {
   ip_address: string | null;
   created_at: string;
 }
+
+export interface DashboardSummary {
+  stats: {
+    tasks_total: number;
+    tasks_pending: number;
+    tasks_completed_7d: number;
+    active_projects: number;
+    notes_count: number;
+    documents_count: number;
+    conversations_count: number;
+    active_workflows: number;
+  };
+  pending_tasks: Array<{
+    id: string;
+    title: string;
+    status: string;
+    priority: string;
+    due_date: string | null;
+    project_id: string | null;
+  }>;
+  recent_conversations: Array<{
+    id: string;
+    title: string;
+    provider: string;
+    model: string;
+    updated_at: string;
+  }>;
+  recent_documents: Array<{
+    id: string;
+    original_filename: string;
+    mime_type: string;
+    size_bytes: number;
+    status: string;
+    created_at: string;
+  }>;
+  recent_activities: ActivityLogRead[];
+  system_status: {
+    api_status: string;
+    ai_provider: string;
+    ai_model: string;
+  };
+}
+
+export interface ReadinessStatus {
+  status: string;
+  postgres: string;
+  redis: string;
+  ai_default_provider: string;
+  timestamp: string;
+}

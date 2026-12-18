@@ -7,6 +7,7 @@ import { OS_MODULES } from "@/core/registry/modules";
 import { LoginPage } from "@/modules/auth/LoginPage";
 import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
+import { CommandCenterPage } from "@/modules/command-center/CommandCenterPage";
 import { SettingsPage } from "@/modules/settings/SettingsPage";
 
 const queryClient = new QueryClient({
@@ -41,7 +42,9 @@ export function AppRoutes() {
               key={mod.id}
               path={mod.path}
               element={
-                mod.id === "settings" ? (
+                mod.id === "command-center" ? (
+                  <CommandCenterPage />
+                ) : mod.id === "settings" ? (
                   <SettingsPage />
                 ) : (
                   <ModuleShellView
