@@ -63,10 +63,10 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M5-01 | Build provider-independent AI core (`LLMProvider` interface, `ProviderRegistry`, OpenAI-compatible, Anthropic, Gemini, Ollama, Mock adapters) | AI Engine | P0 | TODO | M2-04 | Providers swap cleanly via config/user settings; missing keys/errors handled gracefully |
-| M5-02 | Build `PromptManager`, `ContextManager`, Conversation/Message persistence, and SSE streaming endpoint | NEXUS AI | P0 | TODO | M5-01, M2-02 | Multiple conversations persist; SSE streams tokens reliably |
-| M5-03 | Implement `ToolRegistry` with read tools & confirmation-gated write tools (`create_task`, `save_note`, etc.) | AI Engine | P0 | TODO | M5-02, M4-01, M4-02 | Write tools pause for explicit user confirmation via API before mutating DB |
-| M5-04 | Build NEXUS AI Frontend (`/ai`) with conversation sidebar, Markdown/code highlighting, copy/regenerate, provider switcher, and tool approval cards | NEXUS AI | P0 | TODO | M5-02, M5-03 | Streaming chat, code copy, regenerate, and tool confirmation work end-to-end |
+| M5-01 | Build provider-independent AI core (`LLMProvider` interface, `ProviderRegistry`, OpenAI-compatible, Anthropic, Gemini, Ollama, Mock adapters) | AI Engine | P0 | DONE | M2-04 | Providers swap cleanly via config/user settings; missing keys/errors handled gracefully |
+| M5-02 | Build `PromptManager`, `ContextManager`, Conversation/Message persistence, and SSE streaming endpoint | NEXUS AI | P0 | DONE | M5-01, M2-02 | Multiple conversations persist; SSE streams tokens reliably |
+| M5-03 | Implement `ToolRegistry` with read tools & confirmation-gated write tools (`create_task`, `save_note`, etc.) | AI Engine | P0 | DONE | M5-02, M4-01, M4-02 | Write tools pause for explicit user confirmation via API before mutating DB |
+| M5-04 | Build NEXUS AI Frontend (`/ai`) with conversation sidebar, Markdown/code highlighting, copy/regenerate, provider switcher, and tool approval cards | NEXUS AI | P0 | DONE | M5-02, M5-03 | Streaming chat, code copy, regenerate, and tool confirmation work end-to-end |
 
 ---
 

@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M5 (NEXUS AI Engine & Chat Workspace):**
+  - Provider-independent `LLMProvider`/`EmbeddingProvider` adapters (`Mock`, `OpenAI`-compatible, `Ollama`, `Anthropic`, `Gemini`) and `ProviderRegistry`
+  - `PromptManager`, `ContextManager`, and confirmation-gated `ToolRegistry`
+  - `/api/v1/ai/*` conversations, SSE streaming, regenerate, and tool confirm/reject endpoints
+  - `NexusAiPage` (`/ai`) with Markdown/code blocks, copy/regenerate, provider selector, RAG citations, and tool approval cards
 - **M4 (Notes, Projects, Tasks & Live Ctrl+K):**
   - Projects & Tasks CRUD, filtering, completion rollups, and cross-user isolation (`/api/v1/projects`, `/api/v1/tasks`)
   - Neural Memory Notes & Tags CRUD + PostgreSQL FTS (`/api/v1/memory/notes`, `/api/v1/memory/tags`)

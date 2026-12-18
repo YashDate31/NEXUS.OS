@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M5 — NEXUS AI Engine & Chat Workspace  
-**Completed Milestones:** M0 (Foundation), M1 (Shell), M2 (Auth & DB), M3 (Command Center), M4 (Notes, Projects, Tasks & Live Ctrl+K)  
-**Current Implementation Stage:** M4 verified and complete (Projects/Tasks CRUD + rollups, Kanban/List/Calendar UI, Notes/Tags FTS backend, Global Search `/api/v1/search`, live `Ctrl+K` search + Quick Task/Note modals). Beginning M5 provider-independent AI Engine and Chat Workspace.
+**Current Milestone:** M6 — Neural Memory & Semantic Search  
+**Completed Milestones:** M0 (Foundation), M1 (Shell), M2 (Auth & DB), M3 (Command Center), M4 (Tasks/Notes/Ctrl+K), M5 (NEXUS AI)  
+**Current Implementation Stage:** M5 verified and complete (provider-independent AI adapters, Prompt/Context managers, ToolRegistry with confirmation gating, SSE streaming `/api/v1/ai/*`, and `NexusAiPage` UI). Beginning M6 `EmbeddingService`, `RetrievalService` (Hybrid FTS + vector), Knowledge Graph, and Neural Memory UI.
 
 ---
 
@@ -52,11 +52,17 @@
   - `TasksPage` (`/tasks`) with Kanban Board, List View, Calendar View, and project progress cards
   - Live `Ctrl+K` Command Palette with debounced `/api/v1/search` and inline Quick Task / Quick Note modals
 
+- **M5 Complete:**
+  - `ProviderRegistry` with `MockLLMProvider`, `MockEmbeddingProvider`, `OpenAICompatibleProvider` (OpenAI/Ollama), `AnthropicProvider`, and `GeminiProvider`
+  - `PromptManager`, `ContextManager`, and `ToolRegistry` (read vs confirmation-gated write tools)
+  - `/api/v1/ai/*` SSE streaming, regenerate, and tool confirm/reject endpoints
+  - `NexusAiPage` (`/ai`) with conversation sidebar, `MarkdownContent` code blocks, copy/regenerate, provider switcher, citations, and tool approval cards
+
 ---
 
 ## 3. Remaining Features
 
-- **M5:** NEXUS AI Engine & Chat Workspace (in progress)
+- **M6:** Neural Memory Semantic Search & Knowledge Graph + RAG (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -77,16 +83,16 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 59 files), `uv run pytest` (**16 passed**)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**19 passed** across 11 test files), `npm run build` (built)
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 74 files), `uv run pytest` (**20 passed**)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**20 passed** across 12 test files), `npm run build` (built)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M5 (NEXUS AI Engine & Chat Workspace)**:
-1. Provider-independent AI core (`LLMProvider` interface, `ProviderRegistry` with Mock, OpenAI-compatible, Anthropic, Gemini, Ollama adapters).
-2. `PromptManager`, `ContextManager`, Conversations/Messages API, and SSE streaming responses.
-3. `ToolRegistry` with read tools and confirmation-gated write tools (`create_task`, `save_note`).
-4. NEXUS AI frontend (`/ai`) with conversation sidebar, Markdown/code highlighting, copy/regenerate, provider switcher, and tool confirmation cards.
+Implement **M6 (Neural Memory & Semantic Search)**:
+1. `EmbeddingService` and `RetrievalService` (hybrid FTS + cosine similarity RRF across notes and chunks).
+2. Related notes & Knowledge Graph endpoint (`/api/v1/memory/graph`, `/api/v1/memory/notes/{id}/related`, `/api/v1/memory/search`).
+3. Neural Memory Frontend (`/memory`) with Markdown editor, tags/categories, FTS/Semantic search toggle, related notes panel, and interactive Knowledge Graph.
+4. Wire `RetrievalService` into `AIChatService` for live RAG citations in NEXUS AI.
