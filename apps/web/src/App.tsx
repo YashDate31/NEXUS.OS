@@ -8,6 +8,7 @@ import { NexusAiPage } from "@/modules/ai/NexusAiPage";
 import { LoginPage } from "@/modules/auth/LoginPage";
 import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
+import { AutomationStudioPage } from "@/modules/automation/AutomationStudioPage";
 import { CommandCenterPage } from "@/modules/command-center/CommandCenterPage";
 import { NeuralMemoryPage } from "@/modules/memory/NeuralMemoryPage";
 import { SettingsPage } from "@/modules/settings/SettingsPage";
@@ -56,6 +57,8 @@ export function AppRoutes() {
                   <TasksPage />
                 ) : mod.id === "data-vault" ? (
                   <DataVaultPage />
+                ) : mod.id === "automation-studio" ? (
+                  <AutomationStudioPage />
                 ) : mod.id === "settings" ? (
                   <SettingsPage />
                 ) : (

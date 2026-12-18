@@ -277,3 +277,62 @@ export interface DocumentAskResponse {
   answer: string;
   citations: DocumentCitation[];
 }
+
+export interface NodeTypeRead {
+  node_type: string;
+  label: string;
+  category: string;
+  description: string;
+  config_schema: Record<string, unknown>;
+}
+
+export interface WorkflowNodeDef {
+  id: string;
+  type: string;
+  config: Record<string, unknown>;
+}
+
+export interface WorkflowEdgeDef {
+  source: string;
+  target: string;
+  sourceHandle?: string;
+}
+
+export interface WorkflowRead {
+  id: string;
+  name: string;
+  description: string | null;
+  trigger_type: "manual" | "schedule";
+  schedule_cron: string | null;
+  is_active: boolean;
+  nodes: WorkflowNodeDef[];
+  edges: WorkflowEdgeDef[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkflowLogRead {
+  id: string;
+  run_id: string;
+  node_id: string;
+  node_type: string;
+  status: string;
+  input_data: Record<string, unknown>;
+  output_data: Record<string, unknown>;
+  error_message: string | null;
+  duration_ms: number;
+  created_at: string;
+}
+
+export interface WorkflowRunRead {
+  id: string;
+  workflow_id: string;
+  status: string;
+  trigger_source: string;
+  started_at: string | null;
+  finished_at: string | null;
+  error_message: string | null;
+  context: Record<string, unknown>;
+  created_at: string;
+  logs: WorkflowLogRead[];
+}
