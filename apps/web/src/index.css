@@ -12,6 +12,10 @@
   --text-main: #f5f3ff;
   --text-muted: #9693a7;
   --border-subtle: #29263a;
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+  --status-info: #38bdf8;
 }
 
 @layer base {
@@ -21,5 +25,51 @@
     min-height: 100%;
     background-color: var(--bg-primary);
     color: var(--text-main);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-highlight);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-secondary);
+  }
+}
+
+@layer components {
+  .nexus-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(21, 21, 33, 0.88),
+      rgba(16, 16, 26, 0.82)
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .nexus-grid-bg {
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.12), transparent 36%),
+      radial-gradient(circle at 82% 84%, rgba(124, 58, 237, 0.1), transparent 34%),
+      linear-gradient(to right, rgba(41, 38, 58, 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(41, 38, 58, 0.18) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
   }
 }
