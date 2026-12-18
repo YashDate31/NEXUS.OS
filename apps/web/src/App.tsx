@@ -4,6 +4,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModuleShellView } from "@/components/layout/ModuleShellView";
 import { OS_MODULES } from "@/core/registry/modules";
+import { LoginPage } from "@/modules/auth/LoginPage";
+import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
+import { RegisterPage } from "@/modules/auth/RegisterPage";
+import { SettingsPage } from "@/modules/settings/SettingsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,20 +31,30 @@ const MILESTONE_BY_MODULE: Record<string, string> = {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<AppShell />}>
-        {OS_MODULES.map((mod) => (
-          <Route
-            key={mod.id}
-            path={mod.path}
-            element={
-              <ModuleShellView
-                module={mod}
-                milestoneLabel={MILESTONE_BY_MODULE[mod.id] ?? "CORE"}
-              />
-            }
-          />
-        ))}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          {OS_MODULES.map((mod) => (
+            <Route
+              key={mod.id}
+              path={mod.path}
+              element={
+                mod.id === "settings" ? (
+                  <SettingsPage />
+                ) : (
+                  <ModuleShellView
+                    module={mod}
+                    milestoneLabel={MILESTONE_BY_MODULE[mod.id] ?? "CORE"}
+                  />
+                )
+              }
+            />
+          ))}
+        </Route>
       </Route>
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

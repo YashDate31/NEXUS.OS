@@ -1,15 +1,30 @@
-import { Menu, Search } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { LogOut, Menu, Search } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { apiRequest } from "@/core/api/client";
 import { getModuleByPath } from "@/core/registry/modules";
+import { useAuthStore } from "@/core/stores/authStore";
 import { useUiStore } from "@/core/stores/uiStore";
 
-/** Top OS telemetry bar with mobile nav toggle, active module title, and Ctrl+K launcher. */
+/** Top OS telemetry bar with mobile nav toggle, active module title, Ctrl+K launcher, and sign out. */
 export function TopBar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const activeModule = getModuleByPath(pathname);
   const { setMobileMenuOpen, openCommandPalette } = useUiStore();
+  const { user, clearSession } = useAuthStore();
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest<void>("/auth/logout", { method: "POST" });
+    } catch {
+      // Clear client state even if server session already expired
+    } finally {
+      clearSession();
+      navigate("/login", { replace: true });
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#29263A] bg-[#10101A]/85 px-4 backdrop-blur-xl sm:px-6">
@@ -32,7 +47,7 @@ export function TopBar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={openCommandPalette}
@@ -46,9 +61,26 @@ export function TopBar() {
           </kbd>
         </button>
 
-        <StatusBadge tone="purple" pulse className="hidden md:inline-flex">
-          OS SHELL
-        </StatusBadge>
+        {user ? (
+          <div className="hidden items-center gap-2 md:flex">
+            <StatusBadge tone="purple" pulse>
+              @{user.username}
+            </StatusBadge>
+            <button
+              type="button"
+              aria-label="Sign out"
+              onClick={handleLogout}
+              className="rounded-lg border border-[#29263A] bg-[#151521] p-2 text-[#9693A7] transition-colors hover:border-[#EF4444]/50 hover:text-[#FCA5A5]"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <StatusBadge tone="purple" pulse className="hidden md:inline-flex">
+            OS SHELL
+          </StatusBadge>
+        )}
       </div>
     </header>
   );
