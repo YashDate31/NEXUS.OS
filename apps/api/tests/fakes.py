@@ -16,6 +16,7 @@ from nexus_api.modules.dashboard.schemas import (
 from nexus_api.modules.memory.models import Note, Tag
 from nexus_api.modules.search.schemas import GlobalSearchItem
 from nexus_api.modules.tasks.models import Project, Task
+from nexus_api.modules.vault.models import Document, DocumentChunk
 
 
 class InMemoryAuditRepo:
@@ -577,6 +578,21 @@ class InMemoryMemoryRepo:
 
     async def delete_note(self, *, note: Note) -> None:
         self.notes.pop(note.id, None)
+
+    async def set_note_embedding(
+        self, *, note: Note, embedding: list[float], embedding_model: str
+    ) -> Note:
+        note.embedding = embedding
+        note.embedding_model = embedding_model
+        return note
+
+    async def list_notes_for_user(self, *, user_id: UUID) -> list[Note]:
+        return await self.list_notes(user_id=user_id)
+
+    async def list_chunks_for_user(
+        self, *, user_id: UUID, document_id: UUID | None = None
+    ) -> list[tuple[DocumentChunk, Document]]:
+        return []
 
 
 class InMemorySearchRepo:
