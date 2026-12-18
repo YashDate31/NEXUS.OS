@@ -6,6 +6,12 @@ from uuid import UUID, uuid4
 
 from nexus_api.modules.audit.models import ActivityLog
 from nexus_api.modules.auth.models import User, UserSession, UserSettings
+from nexus_api.modules.dashboard.schemas import (
+    DashboardStats,
+    PendingTaskItem,
+    RecentConversationItem,
+    RecentDocumentItem,
+)
 
 
 class InMemoryAuditRepo:
@@ -252,3 +258,54 @@ class InMemoryUsersRepo:
         if privacy_prefs is not None:
             settings_row.privacy_prefs = {**settings_row.privacy_prefs, **privacy_prefs}
         return settings_row
+
+
+class InMemoryDashboardRepo:
+    """In-memory Command Center repository matching DashboardRepoProtocol."""
+
+    def __init__(
+        self,
+        auth_repo: InMemoryAuthRepo,
+        audit_repo: InMemoryAuditRepo,
+    ) -> None:
+        self._auth = auth_repo
+        self._audit = audit_repo
+        self.pending_tasks_by_user: dict[UUID, list[PendingTaskItem]] = {}
+        self.stats_overrides: dict[UUID, DashboardStats] = {}
+
+    async def get_stats(self, *, user_id: UUID) -> DashboardStats:
+        if user_id in self.stats_overrides:
+            return self.stats_overrides[user_id]
+        pending = len(self.pending_tasks_by_user.get(user_id, []))
+        return DashboardStats(
+            tasks_total=pending,
+            tasks_pending=pending,
+            tasks_completed_7d=0,
+            active_projects=0,
+            notes_count=0,
+            documents_count=0,
+            conversations_count=0,
+            active_workflows=0,
+        )
+
+    async def get_pending_tasks(self, *, user_id: UUID, limit: int = 6) -> list[PendingTaskItem]:
+        return self.pending_tasks_by_user.get(user_id, [])[:limit]
+
+    async def get_recent_conversations(
+        self, *, user_id: UUID, limit: int = 5
+    ) -> list[RecentConversationItem]:
+        return []
+
+    async def get_recent_documents(
+        self, *, user_id: UUID, limit: int = 5
+    ) -> list[RecentDocumentItem]:
+        return []
+
+    async def get_recent_activities(self, *, user_id: UUID, limit: int = 8) -> list[ActivityLog]:
+        return await self._audit.list_recent(user_id=user_id, limit=limit)
+
+    async def get_ai_defaults(self, *, user_id: UUID) -> tuple[str, str]:
+        row = self._auth.settings.get(user_id)
+        if row is None:
+            return ("mock", "nexus-mock-v1")
+        return (row.default_provider, row.default_model)
