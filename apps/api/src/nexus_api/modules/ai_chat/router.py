@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_api.ai.providers.registry import provider_registry
+from nexus_api.ai.retrieval_service import RetrievalService
 from nexus_api.core.database import get_db_session
 from nexus_api.modules.ai_chat.repository import AIChatRepository
 from nexus_api.modules.ai_chat.schemas import (
@@ -46,12 +47,14 @@ def get_ai_chat_service(
 ) -> AIChatService:
     tasks_svc = TasksService(repo=tasks_repo, audit=audit)  # type: ignore[arg-type]
     memory_svc = MemoryService(repo=memory_repo, audit=audit)  # type: ignore[arg-type]
+    rag_retriever = RetrievalService(memory_repo)  # type: ignore[arg-type]
     return AIChatService(
         repo=repo,
         users_repo=users_repo,
         audit=audit,
         tasks_service=tasks_svc,
         memory_service=memory_svc,
+        rag_retriever=rag_retriever,
     )
 
 
