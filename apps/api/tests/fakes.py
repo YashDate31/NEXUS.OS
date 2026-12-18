@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from nexus_api.modules.ai_chat.models import Conversation, Message
 from nexus_api.modules.audit.models import ActivityLog
 from nexus_api.modules.auth.models import User, UserSession, UserSettings
 from nexus_api.modules.dashboard.schemas import (
@@ -613,3 +614,114 @@ class InMemorySearchRepo:
                     )
                 )
         return results[: limit_per_type * 2]
+
+
+class InMemoryAIChatRepo:
+    """In-memory AI Conversation & Message repository matching AIChatRepoProtocol."""
+
+    def __init__(self) -> None:
+        self.conversations: dict[UUID, Conversation] = {}
+        self.messages: dict[UUID, list[Message]] = {}
+
+    async def list_conversations(self, *, user_id: UUID) -> list[Conversation]:
+        items = [
+            c for c in self.conversations.values() if c.user_id == user_id and not c.is_archived
+        ]
+        items.sort(key=lambda c: (c.is_pinned, c.updated_at), reverse=True)
+        return items
+
+    async def get_conversation(
+        self, *, user_id: UUID, conversation_id: UUID
+    ) -> Conversation | None:
+        c = self.conversations.get(conversation_id)
+        return c if c and c.user_id == user_id else None
+
+    async def create_conversation(
+        self,
+        *,
+        user_id: UUID,
+        title: str,
+        provider: str,
+        model: str,
+        system_prompt: str | None,
+    ) -> Conversation:
+        now = datetime.now(UTC)
+        conv = Conversation(
+            id=uuid4(),
+            user_id=user_id,
+            title=title.strip(),
+            provider=provider.strip().lower(),
+            model=model.strip(),
+            system_prompt=system_prompt,
+            is_pinned=False,
+            is_archived=False,
+            created_at=now,
+            updated_at=now,
+        )
+        self.conversations[conv.id] = conv
+        self.messages[conv.id] = []
+        return conv
+
+    async def update_conversation(
+        self,
+        *,
+        conv: Conversation,
+        title: str | None = None,
+        provider: str | None = None,
+        model: str | None = None,
+        is_pinned: bool | None = None,
+        is_archived: bool | None = None,
+    ) -> Conversation:
+        if title is not None:
+            conv.title = title.strip()
+        if provider is not None:
+            conv.provider = provider.strip().lower()
+        if model is not None:
+            conv.model = model.strip()
+        if is_pinned is not None:
+            conv.is_pinned = is_pinned
+        if is_archived is not None:
+            conv.is_archived = is_archived
+        conv.updated_at = datetime.now(UTC)
+        return conv
+
+    async def delete_conversation(self, *, conv: Conversation) -> None:
+        self.conversations.pop(conv.id, None)
+        self.messages.pop(conv.id, None)
+
+    async def list_messages(self, *, user_id: UUID, conversation_id: UUID) -> list[Message]:
+        return [m for m in self.messages.get(conversation_id, []) if m.user_id == user_id]
+
+    async def create_message(
+        self,
+        *,
+        conversation: Conversation,
+        user_id: UUID,
+        role: str,
+        content: str,
+        tool_calls: list[dict[str, Any]] | None = None,
+        citations: list[dict[str, Any]] | None = None,
+        token_usage: dict[str, Any] | None = None,
+    ) -> Message:
+        now = datetime.now(UTC)
+        msg = Message(
+            id=uuid4(),
+            conversation_id=conversation.id,
+            user_id=user_id,
+            role=role,
+            content=content,
+            tool_calls=tool_calls or [],
+            citations=citations or [],
+            token_usage=token_usage or {},
+            created_at=now,
+            updated_at=now,
+        )
+        self.messages.setdefault(conversation.id, []).append(msg)
+        conversation.updated_at = now
+        return msg
+
+    async def update_message_tool_calls(
+        self, *, message: Message, tool_calls: list[dict[str, Any]]
+    ) -> Message:
+        message.tool_calls = tool_calls
+        return message
