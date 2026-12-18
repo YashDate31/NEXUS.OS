@@ -12,6 +12,7 @@ from nexus_api.modules.dashboard.schemas import (
     RecentConversationItem,
     RecentDocumentItem,
 )
+from nexus_api.modules.tasks.models import Project, Task
 
 
 class InMemoryAuditRepo:
@@ -309,3 +310,157 @@ class InMemoryDashboardRepo:
         if row is None:
             return ("mock", "nexus-mock-v1")
         return (row.default_provider, row.default_model)
+
+
+class InMemoryTasksRepo:
+    """In-memory Projects & Tasks repository matching TasksRepoProtocol."""
+
+    def __init__(self) -> None:
+        self.projects: dict[UUID, Project] = {}
+        self.tasks: dict[UUID, Task] = {}
+
+    async def list_projects(self, *, user_id: UUID) -> list[tuple[Project, int, int]]:
+        user_projects = [p for p in self.projects.values() if p.user_id == user_id]
+        user_projects.sort(key=lambda p: p.created_at, reverse=True)
+        out: list[tuple[Project, int, int]] = []
+        for p in user_projects:
+            proj_tasks = [
+                t for t in self.tasks.values() if t.user_id == user_id and t.project_id == p.id
+            ]
+            completed = sum(1 for t in proj_tasks if t.status == "done")
+            out.append((p, len(proj_tasks), completed))
+        return out
+
+    async def get_project(self, *, user_id: UUID, project_id: UUID) -> Project | None:
+        p = self.projects.get(project_id)
+        return p if p and p.user_id == user_id else None
+
+    async def create_project(
+        self, *, user_id: UUID, name: str, description: str | None, color: str
+    ) -> Project:
+        now = datetime.now(UTC)
+        p = Project(
+            id=uuid4(),
+            user_id=user_id,
+            name=name.strip(),
+            description=description.strip() if description else None,
+            color=color,
+            status="active",
+            created_at=now,
+            updated_at=now,
+        )
+        self.projects[p.id] = p
+        return p
+
+    async def update_project(
+        self,
+        *,
+        project: Project,
+        name: str | None = None,
+        description: str | None = None,
+        color: str | None = None,
+        status: str | None = None,
+    ) -> Project:
+        if name is not None:
+            project.name = name.strip()
+        if description is not None:
+            project.description = description.strip() or None
+        if color is not None:
+            project.color = color
+        if status is not None:
+            project.status = status
+        project.updated_at = datetime.now(UTC)
+        return project
+
+    async def delete_project(self, *, project: Project) -> None:
+        self.projects.pop(project.id, None)
+
+    async def list_tasks(
+        self,
+        *,
+        user_id: UUID,
+        status: str | None = None,
+        priority: str | None = None,
+        project_id: UUID | None = None,
+        search: str | None = None,
+    ) -> list[Task]:
+        items = [t for t in self.tasks.values() if t.user_id == user_id]
+        if status is not None:
+            items = [t for t in items if t.status == status]
+        if priority is not None:
+            items = [t for t in items if t.priority == priority]
+        if project_id is not None:
+            items = [t for t in items if t.project_id == project_id]
+        if search:
+            q = search.strip().lower()
+            items = [t for t in items if q in t.title.lower()]
+        items.sort(key=lambda t: (t.position, -t.created_at.timestamp()))
+        return items
+
+    async def get_task(self, *, user_id: UUID, task_id: UUID) -> Task | None:
+        t = self.tasks.get(task_id)
+        return t if t and t.user_id == user_id else None
+
+    async def create_task(
+        self,
+        *,
+        user_id: UUID,
+        title: str,
+        description: str | None,
+        project_id: UUID | None,
+        status: str,
+        priority: str,
+        due_date: datetime | None,
+    ) -> Task:
+        now = datetime.now(UTC)
+        t = Task(
+            id=uuid4(),
+            user_id=user_id,
+            project_id=project_id,
+            title=title.strip(),
+            description=description.strip() if description else None,
+            status=status,
+            priority=priority,
+            due_date=due_date,
+            position=0,
+            completed_at=now if status == "done" else None,
+            created_at=now,
+            updated_at=now,
+        )
+        self.tasks[t.id] = t
+        return t
+
+    async def update_task(
+        self,
+        *,
+        task: Task,
+        title: str | None = None,
+        description: str | None = None,
+        project_id: UUID | None = None,
+        update_project_id: bool = False,
+        status: str | None = None,
+        priority: str | None = None,
+        due_date: datetime | None = None,
+        update_due_date: bool = False,
+        position: int | None = None,
+    ) -> Task:
+        if title is not None:
+            task.title = title.strip()
+        if description is not None:
+            task.description = description.strip() or None
+        if update_project_id:
+            task.project_id = project_id
+        if status is not None:
+            task.status = status
+            task.completed_at = datetime.now(UTC) if status == "done" else None
+        if priority is not None:
+            task.priority = priority
+        if update_due_date:
+            task.due_date = due_date
+        if position is not None:
+            task.position = position
+        task.updated_at = datetime.now(UTC)
+        return task
+
+    async def delete_task(self, *, task: Task) -> None:
+        self.tasks.pop(task.id, None)
