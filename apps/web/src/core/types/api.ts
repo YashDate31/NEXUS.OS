@@ -174,3 +174,43 @@ export interface GlobalSearchResponse {
   query: string;
   results: GlobalSearchItem[];
 }
+
+export interface ConversationRead {
+  id: string;
+  title: string;
+  provider: string;
+  model: string;
+  system_prompt: string | null;
+  is_pinned: boolean;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ToolCallItem {
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+  requires_confirmation: boolean;
+  status: "pending_confirmation" | "executed" | "rejected" | "pending";
+  result: Record<string, unknown>;
+}
+
+export interface CitationItem {
+  source_type: string;
+  source_id: string;
+  title: string;
+  excerpt: string;
+  score: number;
+}
+
+export interface MessageRead {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  tool_calls: ToolCallItem[];
+  citations: CitationItem[];
+  token_usage: Record<string, number>;
+  created_at: string;
+}

@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { ModuleShellView } from "@/components/layout/ModuleShellView";
 import { OS_MODULES } from "@/core/registry/modules";
+import { NexusAiPage } from "@/modules/ai/NexusAiPage";
 import { LoginPage } from "@/modules/auth/LoginPage";
 import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
@@ -45,6 +46,8 @@ export function AppRoutes() {
               element={
                 mod.id === "command-center" ? (
                   <CommandCenterPage />
+                ) : mod.id === "nexus-ai" ? (
+                  <NexusAiPage />
                 ) : mod.id === "tasks" ? (
                   <TasksPage />
                 ) : mod.id === "settings" ? (
