@@ -69,9 +69,7 @@ class UserSettings(UUIDTimestampMixin, Base):
     default_provider: Mapped[str] = mapped_column(String(64), default="mock", nullable=False)
     default_model: Mapped[str] = mapped_column(String(128), default="nexus-mock-v1", nullable=False)
     system_prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
-    encrypted_api_keys: Mapped[dict[str, str]] = mapped_column(
-        JSONB, default=dict, nullable=False
-    )
+    encrypted_api_keys: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, nullable=False)
     theme_prefs: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     privacy_prefs: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
 

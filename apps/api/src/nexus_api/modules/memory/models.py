@@ -25,9 +25,7 @@ class Tag(UUIDTimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(64), nullable=False)
     color: Mapped[str] = mapped_column(String(16), default="#A855F7", nullable=False)
 
-    notes: Mapped[list["Note"]] = relationship(
-        secondary="note_tags", back_populates="tags"
-    )
+    notes: Mapped[list["Note"]] = relationship(secondary="note_tags", back_populates="tags")
 
 
 class Note(UUIDTimestampMixin, Base):
@@ -52,9 +50,7 @@ class Note(UUIDTimestampMixin, Base):
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1536), nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
-    tags: Mapped[list["Tag"]] = relationship(
-        secondary="note_tags", back_populates="notes"
-    )
+    tags: Mapped[list["Tag"]] = relationship(secondary="note_tags", back_populates="notes")
 
 
 class NoteTag(Base):
