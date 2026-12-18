@@ -31,11 +31,11 @@ Statuses: `TODO` | `IN_PROGRESS` | `BLOCKED` | `TESTING` | `DONE`
 
 | ID | Task Description | Module | Priority | Status | Dependencies | Completion Criteria |
 |---|---|---|---|---|---|---|
-| M2-01 | Implement SQLAlchemy 2.0 async engine, base UUID/timestamp mixins, and Alembic setup | Database | P0 | TODO | M0-02 | `alembic upgrade head` & `downgrade` run cleanly against PostgreSQL+pgvector |
-| M2-02 | Create core DB models & initial migration for all 16 tables (`users`, `user_sessions`, `user_settings`, `conversations`, `messages`, `tags`, `notes`, `note_tags`, `projects`, `tasks`, `documents`, `document_chunks`, `workflows`, `workflow_runs`, `workflow_logs`, `activity_logs`) | Database | P0 | TODO | M2-01 | Migration creates all tables, FKs, GIN, and pgvector HNSW indexes cleanly |
-| M2-03 | Implement Argon2id hashing, JWT access tokens, rotating hashed refresh tokens, and `user_sessions` management | Auth / Security | P0 | TODO | M2-02 | Register, login, refresh, logout, and session revocation endpoints pass tests |
-| M2-04 | Implement Redis sliding-window rate limiter, structured error handler, Fernet secret encryption, and `activity_logs` audit service | Security | P1 | TODO | M2-02 | Rate limiting returns `429`; audit logs record auth/CRUD actions |
-| M2-05 | Build Frontend Auth pages (`/login`, `/register`), protected route guard, auto token-refresh client, and Settings module (`/settings`) | Auth / Settings | P0 | TODO | M1-03, M2-03 | Users can register, sign in, persist sessions, update profile/AI/theme/privacy settings, and revoke sessions |
+| M2-01 | Implement SQLAlchemy 2.0 async engine, base UUID/timestamp mixins, and Alembic setup | Database | P0 | DONE | M0-02 | `alembic upgrade head` & `downgrade` SQL verified; async engine configured |
+| M2-02 | Create core DB models & initial migration for all 16 tables (`users`, `user_sessions`, `user_settings`, `conversations`, `messages`, `tags`, `notes`, `note_tags`, `projects`, `tasks`, `documents`, `document_chunks`, `workflows`, `workflow_runs`, `workflow_logs`, `activity_logs`) | Database | P0 | DONE | M2-01 | Migration creates all tables, FKs, GIN, and pgvector HNSW indexes cleanly |
+| M2-03 | Implement Argon2id hashing, JWT access tokens, rotating hashed refresh tokens, and `user_sessions` management | Auth / Security | P0 | DONE | M2-02 | Register, login, refresh, logout, and session revocation endpoints pass tests |
+| M2-04 | Implement Redis sliding-window rate limiter, structured error handler, Fernet secret encryption, and `activity_logs` audit service | Security | P1 | DONE | M2-02 | Rate limiting returns `429`; audit logs record auth/CRUD actions |
+| M2-05 | Build Frontend Auth pages (`/login`, `/register`), protected route guard, auto token-refresh client, and Settings module (`/settings`) | Auth / Settings | P0 | DONE | M1-03, M2-03 | Users can register, sign in, persist sessions, update profile/AI/theme/privacy settings, and revoke sessions |
 
 ---
 

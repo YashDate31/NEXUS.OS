@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
 **Last Updated:** 2026-12-18  
-**Current Milestone:** M2 — Authentication, Database & Security Core  
-**Completed Milestones:** M0 (Foundation), M1 (Frontend Design System & Application Shell)  
-**Current Implementation Stage:** M1 verified and complete (cyberpunk tokens, UI primitives, feedback components, `AppShell`, declarative registries, `Ctrl+K` Command Palette). Beginning M2 database models, Alembic migrations, Auth/Session security, and Settings.
+**Current Milestone:** M3 — Command Center  
+**Completed Milestones:** M0 (Foundation), M1 (Frontend Shell), M2 (Auth, Database & Security Core)  
+**Current Implementation Stage:** M2 verified and complete (16-table schema + Alembic, Argon2id/JWT/refresh rotation, encrypted user API keys, rate limiting, audit logs, Login/Register, ProtectedRoute, Settings module). Beginning M3 Command Center dashboard telemetry and quick actions.
 
 ---
 
@@ -34,11 +34,17 @@
   - Declarative `ModuleRegistry`, `CommandRegistry`, and Zustand `useUiStore`
   - Responsive `AppShell` (`Sidebar`, `TopBar`, `CommandPalette` with `Ctrl+K`, `ModuleShellView`)
 
+- **M2 Complete:**
+  - Async SQLAlchemy 2.0 engine, UUID/timestamp mixins, 16 ORM models, Alembic `0001_initial_schema` with `pgvector` HNSW & `GIN` FTS indexes
+  - Argon2id password hashing, JWT access tokens, rotating SHA-256 refresh tokens, `user_sessions` management, Fernet secret encryption, sliding-window rate limiter, `activity_logs` audit service
+  - `/api/v1/auth/*` and `/api/v1/users/me/*` endpoints (with masked-only API key responses)
+  - Frontend typed API client (`refresh` mutex), `useAuthStore`, `/login`, `/register`, `ProtectedRoute`, `TopBar` sign-out, and `/settings` module
+
 ---
 
 ## 3. Remaining Features
 
-- **M2:** Authentication, Database (16 tables + Alembic + pgvector) & Security Core + Settings (in progress)
+- **M3:** Command Center (in progress)
 - **M3:** Command Center
 - **M4:** Task & Project Manager + Core Notes/Tags + Live `Ctrl+K` Search/Quick-Create
 - **M5:** NEXUS AI Engine & Chat Workspace
@@ -59,16 +65,14 @@
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run mypy src` (0 issues in 6 files), `uv run pytest` (**2 passed**)
-- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**12 passed** across 6 test files), `npm run build` (built in 3.26s)
+- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 40 files), `uv run pytest` (**11 passed**), `alembic upgrade/downgrade --sql` (verified)
+- `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**16 passed** across 9 test files), `npm run build` (built)
 - `docker compose --env-file .env.example config -q`: passed
 
 ---
 
 ## 6. Next Recommended Action
 
-Implement **M2 (Authentication, Database & Security Core)**:
-1. SQLAlchemy 2.0 async engine, UUID/timestamp base mixins, and Alembic configuration.
-2. Complete ORM models and initial Alembic migration for all 16 tables + GIN & pgvector HNSW indexes.
-3. Argon2id password hashing, JWT access + rotating hashed refresh tokens, `user_sessions`, Fernet secret encryption, Redis/in-memory rate limiter, and `activity_logs` audit service.
-4. Frontend `/login`, `/register`, protected route guard, auto-refresh API client, and `/settings` module.
+Implement **M3 (Command Center)**:
+1. Backend `/api/v1/health/ready` (DB + Redis readiness) and `/api/v1/dashboard` live telemetry aggregation (stats, pending tasks, AI activity, recent docs, activity feed).
+2. Frontend Command Center (`/`) Bento dashboard with live metrics, quick actions, pending tasks, recent documents, AI activity, and system health bar.

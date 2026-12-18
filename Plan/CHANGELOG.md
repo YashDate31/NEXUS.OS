@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **M2 (Auth, Database & Security Core):**
+  - 16 SQLAlchemy 2.0 async ORM models (`users`, `user_sessions`, `user_settings`, `activity_logs`, `conversations`, `messages`, `tags`, `notes`, `note_tags`, `projects`, `tasks`, `documents`, `document_chunks`, `workflows`, `workflow_runs`, `workflow_logs`) and Alembic `0001_initial_schema` with pgvector HNSW + GIN indexes
+  - Argon2id hashing, JWT access tokens, rotating hashed refresh sessions, Fernet API key encryption, sliding-window rate limiter, and audit logging
+  - `/api/v1/auth/*` and `/api/v1/users/me/*` backend endpoints with cross-user ownership tests
+  - Frontend `apiRequest` auto-refresh client, `useAuthStore`, `/login`, `/register`, `ProtectedRoute`, and `/settings` module
 - **M1 (Frontend Design System & Shell):**
   - Cyberpunk design system tokens, fonts, and `.nexus-glass` / `.nexus-grid-bg` styles
   - Reusable UI primitives (`GlassCard`, `NeonButton`, `StatusBadge`, `Input`, `Textarea`, `Select`, `Modal`, `Tabs`) and feedback components (`LoadingSkeleton`, `EmptyState`, `ErrorPanel`)
