@@ -14,6 +14,7 @@ from nexus_api.core.health import router as health_router
 from nexus_api.core.logging import configure_logging
 from nexus_api.modules.auth.router import router as auth_router
 from nexus_api.modules.dashboard.router import router as dashboard_router
+from nexus_api.modules.memory.router import router as memory_router
 from nexus_api.modules.tasks.router import router as tasks_router
 from nexus_api.modules.users.router import router as users_router
 
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix=settings.api_v1_prefix)
     app.include_router(auth_router, prefix=settings.api_v1_prefix)
     app.include_router(dashboard_router, prefix=settings.api_v1_prefix)
+    app.include_router(memory_router, prefix=settings.api_v1_prefix)
     app.include_router(tasks_router, prefix=settings.api_v1_prefix)
     app.include_router(users_router, prefix=settings.api_v1_prefix)
 
