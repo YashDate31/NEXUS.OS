@@ -1,0 +1,66 @@
+export interface ApiErrorPayload {
+  error: {
+    code: string;
+    message: string;
+    details?: Record<string, unknown>;
+    request_id?: string;
+  };
+}
+
+export interface UserSummary {
+  id: string;
+  email: string;
+  username: string;
+  display_name: string;
+  bio: string | null;
+  timezone: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+  user: UserSummary;
+}
+
+export interface SessionRead {
+  id: string;
+  user_agent: string | null;
+  ip_address: string | null;
+  expires_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+  is_current: boolean;
+}
+
+export interface SettingsRead {
+  default_provider: string;
+  default_model: string;
+  system_prompt: string | null;
+  configured_api_keys: Record<string, string>;
+  theme_prefs: {
+    accent_intensity?: string;
+    glassmorphism?: boolean;
+    density?: string;
+  };
+  privacy_prefs: {
+    audit_logging?: boolean;
+    ai_include_notes?: boolean;
+    ai_include_vault?: boolean;
+  };
+}
+
+export interface ActivityLogRead {
+  id: string;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  summary: string;
+  metadata_json: Record<string, unknown>;
+  ip_address: string | null;
+  created_at: string;
+}
