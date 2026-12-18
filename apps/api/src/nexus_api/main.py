@@ -19,6 +19,7 @@ from nexus_api.modules.memory.router import router as memory_router
 from nexus_api.modules.search.router import router as search_router
 from nexus_api.modules.tasks.router import router as tasks_router
 from nexus_api.modules.users.router import router as users_router
+from nexus_api.modules.vault.router import router as vault_router
 
 
 @asynccontextmanager
@@ -66,6 +67,7 @@ def create_app() -> FastAPI:
     app.include_router(search_router, prefix=settings.api_v1_prefix)
     app.include_router(tasks_router, prefix=settings.api_v1_prefix)
     app.include_router(users_router, prefix=settings.api_v1_prefix)
+    app.include_router(vault_router, prefix=settings.api_v1_prefix)
 
     return app
 
