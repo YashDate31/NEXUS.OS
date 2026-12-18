@@ -9,6 +9,7 @@ import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
 import { CommandCenterPage } from "@/modules/command-center/CommandCenterPage";
 import { SettingsPage } from "@/modules/settings/SettingsPage";
+import { TasksPage } from "@/modules/tasks/TasksPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +45,8 @@ export function AppRoutes() {
               element={
                 mod.id === "command-center" ? (
                   <CommandCenterPage />
+                ) : mod.id === "tasks" ? (
+                  <TasksPage />
                 ) : mod.id === "settings" ? (
                   <SettingsPage />
                 ) : (

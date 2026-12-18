@@ -114,3 +114,63 @@ export interface ReadinessStatus {
   ai_default_provider: string;
   timestamp: string;
 }
+
+export type TaskStatus = "backlog" | "todo" | "in_progress" | "review" | "done";
+export type TaskPriority = "low" | "medium" | "high" | "urgent";
+
+export interface ProjectRead {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  status: string;
+  total_tasks: number;
+  completed_tasks: number;
+  progress_pct: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskRead {
+  id: string;
+  project_id: string | null;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  due_date: string | null;
+  position: number;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TagRead {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface NoteRead {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  is_pinned: boolean;
+  tags: TagRead[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GlobalSearchItem {
+  id: string;
+  item_type: "task" | "project" | "note" | "document" | "conversation" | "workflow";
+  title: string;
+  subtitle: string;
+  target_path: string;
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  results: GlobalSearchItem[];
+}
