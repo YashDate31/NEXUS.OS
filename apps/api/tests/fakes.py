@@ -12,6 +12,7 @@ from nexus_api.modules.dashboard.schemas import (
     RecentConversationItem,
     RecentDocumentItem,
 )
+from nexus_api.modules.memory.models import Note, Tag
 from nexus_api.modules.tasks.models import Project, Task
 
 
@@ -464,3 +465,113 @@ class InMemoryTasksRepo:
 
     async def delete_task(self, *, task: Task) -> None:
         self.tasks.pop(task.id, None)
+
+
+class InMemoryMemoryRepo:
+    """In-memory Neural Memory repository matching MemoryRepoProtocol."""
+
+    def __init__(self) -> None:
+        self.notes: dict[UUID, Note] = {}
+        self.tags: dict[UUID, Tag] = {}
+
+    async def list_tags(self, *, user_id: UUID) -> list[Tag]:
+        items = [t for t in self.tags.values() if t.user_id == user_id]
+        items.sort(key=lambda t: t.name)
+        return items
+
+    async def _upsert_tags(self, *, user_id: UUID, names: list[str]) -> list[Tag]:
+        cleaned = list(dict.fromkeys(n.strip().lower() for n in names if n.strip()))
+        existing = {t.name: t for t in self.tags.values() if t.user_id == user_id}
+        now = datetime.now(UTC)
+        out: list[Tag] = []
+        for name in cleaned:
+            tag = existing.get(name)
+            if tag is None:
+                tag = Tag(
+                    id=uuid4(),
+                    user_id=user_id,
+                    name=name,
+                    color="#A855F7",
+                    created_at=now,
+                    updated_at=now,
+                )
+                self.tags[tag.id] = tag
+            out.append(tag)
+        return out
+
+    async def list_notes(
+        self,
+        *,
+        user_id: UUID,
+        category: str | None = None,
+        tag_name: str | None = None,
+        query: str | None = None,
+    ) -> list[Note]:
+        items = [n for n in self.notes.values() if n.user_id == user_id]
+        if category:
+            items = [n for n in items if n.category == category]
+        if tag_name:
+            target = tag_name.strip().lower()
+            items = [n for n in items if any(t.name == target for t in n.tags)]
+        if query and query.strip():
+            q = query.strip().lower()
+            items = [n for n in items if q in n.title.lower() or q in n.content.lower()]
+        items.sort(key=lambda n: (n.is_pinned, n.updated_at), reverse=True)
+        return items
+
+    async def get_note(self, *, user_id: UUID, note_id: UUID) -> Note | None:
+        n = self.notes.get(note_id)
+        return n if n and n.user_id == user_id else None
+
+    async def create_note(
+        self,
+        *,
+        user_id: UUID,
+        title: str,
+        content: str,
+        category: str,
+        is_pinned: bool,
+        tag_names: list[str],
+    ) -> Note:
+        now = datetime.now(UTC)
+        tags = await self._upsert_tags(user_id=user_id, names=tag_names)
+        note = Note(
+            id=uuid4(),
+            user_id=user_id,
+            title=title.strip(),
+            content=content,
+            category=category.strip(),
+            is_pinned=is_pinned,
+            tags=tags,
+            created_at=now,
+            updated_at=now,
+        )
+        self.notes[note.id] = note
+        return note
+
+    async def update_note(
+        self,
+        *,
+        note: Note,
+        user_id: UUID,
+        title: str | None = None,
+        content: str | None = None,
+        category: str | None = None,
+        is_pinned: bool | None = None,
+        tag_names: list[str] | None = None,
+    ) -> Note:
+        if title is not None:
+            note.title = title.strip()
+        if content is not None:
+            note.content = content
+        if category is not None:
+            note.category = category.strip()
+        if is_pinned is not None:
+            note.is_pinned = is_pinned
+        if tag_names is not None:
+            note.tags = await self._upsert_tags(user_id=user_id, names=tag_names)
+        note.updated_at = datetime.now(UTC)
+        return note
+
+    async def delete_note(self, *, note: Note) -> None:
+        self.notes.pop(note.id, None)
