@@ -214,3 +214,66 @@ export interface MessageRead {
   token_usage: Record<string, number>;
   created_at: string;
 }
+
+export interface SemanticSearchHit {
+  note: NoteRead;
+  score: number;
+}
+
+export interface KnowledgeGraphNode {
+  id: string;
+  node_type: "note" | "tag";
+  label: string;
+  category: string | null;
+}
+
+export interface KnowledgeGraphEdge {
+  source: string;
+  target: string;
+  relation: string;
+  weight: number;
+}
+
+export interface KnowledgeGraphResponse {
+  nodes: KnowledgeGraphNode[];
+  edges: KnowledgeGraphEdge[];
+}
+
+export interface DocumentRead {
+  id: string;
+  filename: string;
+  original_filename: string;
+  mime_type: string;
+  size_bytes: number;
+  folder: string;
+  status: "pending" | "indexed" | "failed";
+  extracted_metadata: Record<string, unknown>;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentChunkRead {
+  id: string;
+  chunk_index: number;
+  content: string;
+  token_count: number;
+}
+
+export interface DocumentDetailResponse {
+  document: DocumentRead;
+  chunks: DocumentChunkRead[];
+  preview_text: string;
+}
+
+export interface DocumentCitation {
+  document_id: string;
+  title: string;
+  excerpt: string;
+  score: number;
+}
+
+export interface DocumentAskResponse {
+  answer: string;
+  citations: DocumentCitation[];
+}

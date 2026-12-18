@@ -9,8 +9,10 @@ import { LoginPage } from "@/modules/auth/LoginPage";
 import { ProtectedRoute } from "@/modules/auth/ProtectedRoute";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
 import { CommandCenterPage } from "@/modules/command-center/CommandCenterPage";
+import { NeuralMemoryPage } from "@/modules/memory/NeuralMemoryPage";
 import { SettingsPage } from "@/modules/settings/SettingsPage";
 import { TasksPage } from "@/modules/tasks/TasksPage";
+import { DataVaultPage } from "@/modules/vault/DataVaultPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,8 +50,12 @@ export function AppRoutes() {
                   <CommandCenterPage />
                 ) : mod.id === "nexus-ai" ? (
                   <NexusAiPage />
+                ) : mod.id === "neural-memory" ? (
+                  <NeuralMemoryPage />
                 ) : mod.id === "tasks" ? (
                   <TasksPage />
+                ) : mod.id === "data-vault" ? (
+                  <DataVaultPage />
                 ) : mod.id === "settings" ? (
                   <SettingsPage />
                 ) : (
