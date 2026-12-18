@@ -12,6 +12,7 @@ from nexus_api import __version__
 from nexus_api.core.config import get_settings
 from nexus_api.core.exceptions import register_exception_handlers
 from nexus_api.core.logging import configure_logging
+from nexus_api.modules.auth.router import router as auth_router
 
 
 @asynccontextmanager
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
         return response
 
     register_exception_handlers(app)
+    app.include_router(auth_router, prefix=settings.api_v1_prefix)
 
     @app.get(f"{settings.api_v1_prefix}/health", tags=["system"])
     async def health_check() -> dict[str, str]:
