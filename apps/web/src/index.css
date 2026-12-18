@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #08080d;
+  --bg-secondary: #10101a;
+  --bg-card: #151521;
+  --accent-primary: #a855f7;
+  --accent-secondary: #7c3aed;
+  --accent-highlight: #c084fc;
+  --text-main: #f5f3ff;
+  --text-muted: #9693a7;
+  --border-subtle: #29263a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+  }
+}
