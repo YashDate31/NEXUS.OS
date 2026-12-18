@@ -13,6 +13,7 @@ from nexus_api.modules.dashboard.schemas import (
     RecentDocumentItem,
 )
 from nexus_api.modules.memory.models import Note, Tag
+from nexus_api.modules.search.schemas import GlobalSearchItem
 from nexus_api.modules.tasks.models import Project, Task
 
 
@@ -575,3 +576,40 @@ class InMemoryMemoryRepo:
 
     async def delete_note(self, *, note: Note) -> None:
         self.notes.pop(note.id, None)
+
+
+class InMemorySearchRepo:
+    """In-memory cross-module search repository matching SearchRepoProtocol."""
+
+    def __init__(self, tasks_repo: InMemoryTasksRepo, memory_repo: InMemoryMemoryRepo) -> None:
+        self._tasks = tasks_repo
+        self._memory = memory_repo
+
+    async def search(
+        self, *, user_id: UUID, query: str, limit_per_type: int = 5
+    ) -> list[GlobalSearchItem]:
+        q = query.strip().lower()
+        results: list[GlobalSearchItem] = []
+        for t in self._tasks.tasks.values():
+            if t.user_id == user_id and q in t.title.lower():
+                results.append(
+                    GlobalSearchItem(
+                        id=t.id,
+                        item_type="task",
+                        title=t.title,
+                        subtitle=f"Task • {t.status} • {t.priority}",
+                        target_path="/tasks",
+                    )
+                )
+        for n in self._memory.notes.values():
+            if n.user_id == user_id and (q in n.title.lower() or q in n.content.lower()):
+                results.append(
+                    GlobalSearchItem(
+                        id=n.id,
+                        item_type="note",
+                        title=n.title,
+                        subtitle=f"Neural Note • {n.category}",
+                        target_path="/memory",
+                    )
+                )
+        return results[: limit_per_type * 2]
