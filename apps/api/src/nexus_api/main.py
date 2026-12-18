@@ -14,6 +14,7 @@ from nexus_api.core.health import router as health_router
 from nexus_api.core.logging import configure_logging
 from nexus_api.modules.ai_chat.router import router as ai_chat_router
 from nexus_api.modules.auth.router import router as auth_router
+from nexus_api.modules.automation.router import router as automation_router
 from nexus_api.modules.dashboard.router import router as dashboard_router
 from nexus_api.modules.memory.router import router as memory_router
 from nexus_api.modules.search.router import router as search_router
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix=settings.api_v1_prefix)
     app.include_router(ai_chat_router, prefix=settings.api_v1_prefix)
     app.include_router(auth_router, prefix=settings.api_v1_prefix)
+    app.include_router(automation_router, prefix=settings.api_v1_prefix)
     app.include_router(dashboard_router, prefix=settings.api_v1_prefix)
     app.include_router(memory_router, prefix=settings.api_v1_prefix)
     app.include_router(search_router, prefix=settings.api_v1_prefix)
