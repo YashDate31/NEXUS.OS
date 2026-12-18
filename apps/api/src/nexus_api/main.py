@@ -12,6 +12,7 @@ from nexus_api.core.config import get_settings
 from nexus_api.core.exceptions import register_exception_handlers
 from nexus_api.core.health import router as health_router
 from nexus_api.core.logging import configure_logging
+from nexus_api.modules.ai_chat.router import router as ai_chat_router
 from nexus_api.modules.auth.router import router as auth_router
 from nexus_api.modules.dashboard.router import router as dashboard_router
 from nexus_api.modules.memory.router import router as memory_router
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(health_router, prefix=settings.api_v1_prefix)
+    app.include_router(ai_chat_router, prefix=settings.api_v1_prefix)
     app.include_router(auth_router, prefix=settings.api_v1_prefix)
     app.include_router(dashboard_router, prefix=settings.api_v1_prefix)
     app.include_router(memory_router, prefix=settings.api_v1_prefix)
