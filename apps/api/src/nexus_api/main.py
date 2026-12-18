@@ -2,7 +2,6 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
@@ -11,8 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from nexus_api import __version__
 from nexus_api.core.config import get_settings
 from nexus_api.core.exceptions import register_exception_handlers
+from nexus_api.core.health import router as health_router
 from nexus_api.core.logging import configure_logging
 from nexus_api.modules.auth.router import router as auth_router
+from nexus_api.modules.dashboard.router import router as dashboard_router
 from nexus_api.modules.users.router import router as users_router
 
 
@@ -53,18 +54,10 @@ def create_app() -> FastAPI:
         return response
 
     register_exception_handlers(app)
+    app.include_router(health_router, prefix=settings.api_v1_prefix)
     app.include_router(auth_router, prefix=settings.api_v1_prefix)
+    app.include_router(dashboard_router, prefix=settings.api_v1_prefix)
     app.include_router(users_router, prefix=settings.api_v1_prefix)
-
-    @app.get(f"{settings.api_v1_prefix}/health", tags=["system"])
-    async def health_check() -> dict[str, str]:
-        return {
-            "status": "ok",
-            "service": settings.app_name,
-            "version": __version__,
-            "environment": settings.app_env,
-            "timestamp": datetime.now(UTC).isoformat(),
-        }
 
     return app
 
