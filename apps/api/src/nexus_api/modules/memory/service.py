@@ -1,12 +1,26 @@
-"""Business logic for Neural Memory notes and tags."""
+"""Business logic for Neural Memory notes, embeddings, semantic search, and graph."""
 
 from typing import Protocol
 from uuid import UUID
 
+from nexus_api.ai.embedding_service import embedding_service
+from nexus_api.ai.retrieval_service import (
+    RetrievalService,
+    cosine_similarity,
+)
 from nexus_api.core.exceptions import NexusError
 from nexus_api.modules.audit.service import AuditService
 from nexus_api.modules.memory.models import Note, Tag
-from nexus_api.modules.memory.schemas import NoteCreate, NoteUpdate
+from nexus_api.modules.memory.schemas import (
+    KnowledgeGraphEdge,
+    KnowledgeGraphNode,
+    KnowledgeGraphResponse,
+    NoteCreate,
+    NoteRead,
+    NoteUpdate,
+    SemanticSearchHit,
+)
+from nexus_api.modules.vault.models import Document, DocumentChunk
 
 
 class MemoryRepoProtocol(Protocol):
@@ -50,13 +64,24 @@ class MemoryRepoProtocol(Protocol):
 
     async def delete_note(self, *, note: Note) -> None: ...
 
+    async def set_note_embedding(
+        self, *, note: Note, embedding: list[float], embedding_model: str
+    ) -> Note: ...
+
+    async def list_notes_for_user(self, *, user_id: UUID) -> list[Note]: ...
+
+    async def list_chunks_for_user(
+        self, *, user_id: UUID, document_id: UUID | None = None
+    ) -> list[tuple[DocumentChunk, Document]]: ...
+
 
 class MemoryService:
-    """Service managing user-owned Neural Memory notes and tags."""
+    """Service managing Neural Memory notes, embeddings, semantic search, and graph."""
 
     def __init__(self, repo: MemoryRepoProtocol, audit: AuditService) -> None:
         self._repo = repo
         self._audit = audit
+        self._retrieval = RetrievalService(repo)
 
     async def list_tags(self, *, user_id: UUID) -> list[Tag]:
         return await self._repo.list_tags(user_id=user_id)
@@ -88,6 +113,8 @@ class MemoryService:
             is_pinned=payload.is_pinned,
             tag_names=payload.tag_names,
         )
+        vec, used_model = await embedding_service.embed_one(text=f"{note.title}\n{note.content}")
+        await self._repo.set_note_embedding(note=note, embedding=vec, embedding_model=used_model)
         await self._audit.record(
             user_id=user_id,
             action="memory.note.create",
@@ -108,6 +135,10 @@ class MemoryService:
             is_pinned=payload.is_pinned,
             tag_names=payload.tag_names,
         )
+        vec, used_model = await embedding_service.embed_one(
+            text=f"{updated.title}\n{updated.content}"
+        )
+        await self._repo.set_note_embedding(note=updated, embedding=vec, embedding_model=used_model)
         await self._audit.record(
             user_id=user_id,
             action="memory.note.update",
@@ -127,3 +158,74 @@ class MemoryService:
             resource_id=str(note_id),
             summary=f"Deleted note '{note.title}'",
         )
+
+    async def semantic_search(
+        self, *, user_id: UUID, query: str, limit: int = 10
+    ) -> list[SemanticSearchHit]:
+        hits = await self._retrieval.search_notes_hybrid(user_id=user_id, query=query, limit=limit)
+        return [
+            SemanticSearchHit(note=NoteRead.model_validate(h.note), score=h.score) for h in hits
+        ]
+
+    async def get_related_notes(
+        self, *, user_id: UUID, note_id: UUID, limit: int = 5
+    ) -> list[SemanticSearchHit]:
+        target = await self.get_note(user_id=user_id, note_id=note_id)
+        hits = await self._retrieval.related_notes(user_id=user_id, target_note=target, limit=limit)
+        return [
+            SemanticSearchHit(note=NoteRead.model_validate(h.note), score=h.score) for h in hits
+        ]
+
+    async def build_knowledge_graph(self, *, user_id: UUID) -> KnowledgeGraphResponse:
+        notes = await self._repo.list_notes_for_user(user_id=user_id)
+        tags = await self._repo.list_tags(user_id=user_id)
+
+        nodes: list[KnowledgeGraphNode] = [
+            KnowledgeGraphNode(
+                id=f"note:{n.id}",
+                node_type="note",
+                label=n.title,
+                category=n.category,
+            )
+            for n in notes
+        ]
+        nodes.extend(
+            KnowledgeGraphNode(
+                id=f"tag:{t.id}",
+                node_type="tag",
+                label=f"#{t.name}",
+                category="tag",
+            )
+            for t in tags
+        )
+
+        edges: list[KnowledgeGraphEdge] = []
+        for n in notes:
+            for t in n.tags:
+                edges.append(
+                    KnowledgeGraphEdge(
+                        source=f"note:{n.id}",
+                        target=f"tag:{t.id}",
+                        relation="tagged_with",
+                        weight=1.0,
+                    )
+                )
+
+        for i, a in enumerate(notes):
+            if a.embedding is None:
+                continue
+            for b in notes[i + 1 :]:
+                if b.embedding is None:
+                    continue
+                sim = cosine_similarity(list(a.embedding), list(b.embedding))
+                if sim >= 0.25:
+                    edges.append(
+                        KnowledgeGraphEdge(
+                            source=f"note:{a.id}",
+                            target=f"note:{b.id}",
+                            relation="semantically_related",
+                            weight=round(sim, 3),
+                        )
+                    )
+
+        return KnowledgeGraphResponse(nodes=nodes, edges=edges)

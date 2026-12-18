@@ -56,3 +56,35 @@ class NoteRead(BaseModel):
     tags: list[TagRead]
     created_at: datetime
     updated_at: datetime
+
+
+class SemanticSearchHit(BaseModel):
+    """Ranked semantic/hybrid note search result."""
+
+    note: NoteRead
+    score: float
+
+
+class KnowledgeGraphNode(BaseModel):
+    """Node in the Neural Memory knowledge graph."""
+
+    id: str
+    node_type: str
+    label: str
+    category: str | None = None
+
+
+class KnowledgeGraphEdge(BaseModel):
+    """Edge connecting notes and tags by relationship or semantic similarity."""
+
+    source: str
+    target: str
+    relation: str
+    weight: float = 1.0
+
+
+class KnowledgeGraphResponse(BaseModel):
+    """User-scoped knowledge graph payload."""
+
+    nodes: list[KnowledgeGraphNode]
+    edges: list[KnowledgeGraphEdge]

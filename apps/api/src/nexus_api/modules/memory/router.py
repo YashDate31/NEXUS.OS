@@ -10,7 +10,14 @@ from nexus_api.modules.audit.service import AuditService
 from nexus_api.modules.auth.dependencies import get_audit_service, get_current_user
 from nexus_api.modules.auth.models import User
 from nexus_api.modules.memory.repository import MemoryRepository
-from nexus_api.modules.memory.schemas import NoteCreate, NoteRead, NoteUpdate, TagRead
+from nexus_api.modules.memory.schemas import (
+    KnowledgeGraphResponse,
+    NoteCreate,
+    NoteRead,
+    NoteUpdate,
+    SemanticSearchHit,
+    TagRead,
+)
 from nexus_api.modules.memory.service import MemoryService
 
 router = APIRouter(prefix="/memory", tags=["memory"])
@@ -36,6 +43,37 @@ async def list_tags(
 ) -> list[TagRead]:
     tags = await service.list_tags(user_id=current_user.id)
     return [TagRead.model_validate(t) for t in tags]
+
+
+@router.get("/search", response_model=list[SemanticSearchHit])
+async def semantic_search_notes(
+    q: str,
+    limit: int = 10,
+    current_user: User = Depends(get_current_user),
+    service: MemoryService = Depends(get_memory_service),
+) -> list[SemanticSearchHit]:
+    """Hybrid keyword + pgvector semantic search over user's Neural Memory notes."""
+    return await service.semantic_search(user_id=current_user.id, query=q, limit=limit)
+
+
+@router.get("/graph", response_model=KnowledgeGraphResponse)
+async def get_knowledge_graph(
+    current_user: User = Depends(get_current_user),
+    service: MemoryService = Depends(get_memory_service),
+) -> KnowledgeGraphResponse:
+    """Return user's Knowledge Graph nodes (notes, tags) and semantic/tag edges."""
+    return await service.build_knowledge_graph(user_id=current_user.id)
+
+
+@router.get("/notes/{note_id}/related", response_model=list[SemanticSearchHit])
+async def get_related_notes(
+    note_id: UUID,
+    limit: int = 5,
+    current_user: User = Depends(get_current_user),
+    service: MemoryService = Depends(get_memory_service),
+) -> list[SemanticSearchHit]:
+    """Return semantically and tag-related notes for a specific note."""
+    return await service.get_related_notes(user_id=current_user.id, note_id=note_id, limit=limit)
 
 
 @router.get("/notes", response_model=list[NoteRead])

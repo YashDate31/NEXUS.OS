@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from nexus_api.modules.memory.models import Note, Tag
+from nexus_api.modules.vault.models import Document, DocumentChunk
 
 
 class MemoryRepository:
@@ -114,3 +115,27 @@ class MemoryRepository:
     async def delete_note(self, *, note: Note) -> None:
         await self._session.delete(note)
         await self._session.flush()
+
+    async def set_note_embedding(
+        self, *, note: Note, embedding: list[float], embedding_model: str
+    ) -> Note:
+        note.embedding = embedding
+        note.embedding_model = embedding_model
+        await self._session.flush()
+        return note
+
+    async def list_notes_for_user(self, *, user_id: UUID) -> list[Note]:
+        return await self.list_notes(user_id=user_id)
+
+    async def list_chunks_for_user(
+        self, *, user_id: UUID, document_id: UUID | None = None
+    ) -> list[tuple[DocumentChunk, Document]]:
+        stmt = (
+            select(DocumentChunk, Document)
+            .join(Document, DocumentChunk.document_id == Document.id)
+            .where(DocumentChunk.user_id == user_id, Document.user_id == user_id)
+        )
+        if document_id is not None:
+            stmt = stmt.where(Document.id == document_id)
+        rows = (await self._session.execute(stmt)).all()
+        return [(row[0], row[1]) for row in rows]
