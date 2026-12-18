@@ -182,3 +182,73 @@ class InMemoryAuthRepo:
                 s.revoked_at = now
                 count += 1
         return count
+
+
+class InMemoryUsersRepo:
+    """In-memory Users & UserSettings repository matching UsersRepoProtocol."""
+
+    def __init__(self, auth_repo: InMemoryAuthRepo) -> None:
+        self._auth = auth_repo
+
+    async def get_settings_for_user(self, user_id: UUID) -> UserSettings:
+        row = self._auth.settings.get(user_id)
+        if row is None:
+            now = datetime.now(UTC)
+            row = UserSettings(
+                id=uuid4(),
+                user_id=user_id,
+                default_provider="mock",
+                default_model="nexus-mock-v1",
+                system_prompt=None,
+                encrypted_api_keys={},
+                theme_prefs={},
+                privacy_prefs={},
+                created_at=now,
+                updated_at=now,
+            )
+            self._auth.settings[user_id] = row
+        return row
+
+    async def update_profile(
+        self,
+        *,
+        user: User,
+        display_name: str | None,
+        bio: str | None,
+        timezone: str | None,
+    ) -> User:
+        if display_name is not None:
+            user.display_name = display_name.strip()
+        if bio is not None:
+            user.bio = bio.strip()
+        if timezone is not None:
+            user.timezone = timezone.strip()
+        return user
+
+    async def update_password_hash(self, *, user: User, password_hash: str) -> None:
+        user.password_hash = password_hash
+
+    async def update_settings(
+        self,
+        *,
+        settings_row: UserSettings,
+        default_provider: str | None = None,
+        default_model: str | None = None,
+        system_prompt: str | None = None,
+        encrypted_api_keys: dict[str, str] | None = None,
+        theme_prefs: dict[str, Any] | None = None,
+        privacy_prefs: dict[str, Any] | None = None,
+    ) -> UserSettings:
+        if default_provider is not None:
+            settings_row.default_provider = default_provider.strip()
+        if default_model is not None:
+            settings_row.default_model = default_model.strip()
+        if system_prompt is not None:
+            settings_row.system_prompt = system_prompt
+        if encrypted_api_keys is not None:
+            settings_row.encrypted_api_keys = encrypted_api_keys
+        if theme_prefs is not None:
+            settings_row.theme_prefs = {**settings_row.theme_prefs, **theme_prefs}
+        if privacy_prefs is not None:
+            settings_row.privacy_prefs = {**settings_row.privacy_prefs, **privacy_prefs}
+        return settings_row
