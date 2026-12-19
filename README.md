@@ -47,7 +47,9 @@
 cp .env.example .env
 ```
 
-### 3. Start Infrastructure & Full Stack (Docker Compose)
+### 3. Start Infrastructure (Choose One)
+
+#### Option A: Full Stack with Docker Compose
 ```bash
 docker compose up --build
 ```
@@ -57,6 +59,22 @@ This boots:
 - **FastAPI Backend** (`api:8000`)
 - **ARQ Background Worker** (`nexus-worker`)
 - **Nginx + React SPA** (`web:3000`)
+
+#### Option B: Without Docker (WSL2 Ubuntu on Windows)
+```powershell
+wsl --install -d Ubuntu
+```
+Inside Ubuntu:
+```bash
+sudo apt update && sudo apt install -y postgresql postgresql-16-pgvector redis-server
+sudo service postgresql start && sudo service redis-server start
+sudo -u postgres psql -c "CREATE USER nexus WITH PASSWORD 'nexus_dev_password';"
+sudo -u postgres psql -c "CREATE DATABASE nexus_os OWNER nexus;"
+sudo -u postgres psql -d nexus_os -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
+
+#### Option C: Zero Local Services (Free Cloud Neon + Upstash)
+Create a free `pgvector`-enabled Postgres database on **Neon** (or **Supabase**) and a free Redis instance on **Upstash**, then set `DATABASE_URL` and `REDIS_URL` in `.env`.
 
 ### 4. Backend Setup (`apps/api`)
 ```bash
@@ -92,13 +110,9 @@ nexus-os/
 │   ├── api/        # FastAPI backend, Alembic migrations, ARQ worker, Pytest
 │   └── web/        # React + TypeScript + Vite frontend, Vitest
 ├── infra/          # Dockerfiles & PostgreSQL pgvector init scripts
+├── docs/plugins/   # Open-source Plugin & Extension SDK guides
 ├── tests/e2e/      # Playwright end-to-end tests
-├── AGENTS.md       # AI & contributor engineering rules
-├── ARCHITECTURE.md # Technical system & database architecture
-├── PROJECT_SPEC.md # Product & design system specification
-├── TASKS.md        # Milestone roadmap (M0–M11+)
-├── PROGRESS.md     # Current implementation status
-└── DECISIONS.md    # Architectural Decision Records (ADRs)
+└── Plan/           # AGENTS.md, ARCHITECTURE.md, PROJECT_SPEC.md, TASKS.md, PROGRESS.md, DECISIONS.md
 ```
 
 ---
