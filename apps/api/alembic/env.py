@@ -6,9 +6,10 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from nexus_api.core.config import get_settings
+from nexus_api.core.database import normalize_asyncpg_url
 from nexus_api.core.models_registry import Base
 
 config = context.config
@@ -19,7 +20,8 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    return get_settings().database_url
+    clean_url, _ = normalize_asyncpg_url(get_settings().database_url)
+    return clean_url
 
 
 def run_migrations_offline() -> None:
@@ -43,12 +45,11 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     """Run migrations in 'online' mode using an async SQLAlchemy engine."""
-    section = config.get_section(config.config_ini_section, {})
-    section["sqlalchemy.url"] = get_url()
-    connectable = async_engine_from_config(
-        section,
-        prefix="sqlalchemy.",
+    clean_url, connect_args = normalize_asyncpg_url(get_settings().database_url)
+    connectable = create_async_engine(
+        clean_url,
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
