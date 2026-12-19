@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **Dockerless Cloud DB & Local Dev DX:**
+  - `normalize_asyncpg_url()` in `nexus_api.core.database` and `alembic/env.py` to support Neon/Supabase `postgres://`/`postgresql://` URLs with `?sslmode=require&channel_binding=require` automatically over `asyncpg`
+  - Unit tests in `apps/api/tests/test_database_url.py`
+  - Cross-platform dev launchers (`scripts/dev.ps1` and `scripts/dev.sh`) and updated `README.md`
 - **M9 & M10 (QA, E2E, Docker Worker & Plugin SDK Docs):**
   - Playwright E2E workspace suite (`tests/e2e/nexus.spec.ts`, `playwright.config.ts`)
   - ARQ `worker` service in `docker-compose.yml` and Alembic bundling in `infra/docker/api.Dockerfile`

@@ -1,9 +1,9 @@
 # PROGRESS.md — NEXUS.OS Development Status
 
-**Last Updated:** 2026-12-18  
-**Current Milestone:** M9 / M10 Verification (Live Docker Runtime Pending Local Docker Daemon)  
+**Last Updated:** 2026-12-19  
+**Current Milestone:** M9 / M10 Verification (Live DB Runtime Pending Neon/Upstash `.env` or Local Docker/WSL2)  
 **Completed Milestones:** M0–M8 (All 8 Core OS Modules Implemented & Unit/Integration Verified)  
-**Current Implementation Stage:** All 8 core modules (Command Center, NEXUS AI, Neural Memory, Tasks/Projects, Data Vault, Automation Studio, Global Command Palette, Settings), Playwright E2E suite, ARQ worker Compose service, and Plugin SDK documentation are implemented and verified by backend/frontend test suites (`23` pytest + `23` Vitest). Live `docker compose up --build` + Playwright E2E run await starting Docker Desktop locally.
+**Current Implementation Stage:** All 8 core modules (Command Center, NEXUS AI, Neural Memory, Tasks/Projects, Data Vault, Automation Studio, Global Command Palette, Settings), Playwright E2E suite, ARQ worker Compose service, Plugin SDK documentation, Neon/asyncpg SSL normalization, and zero-Docker dev launchers (`scripts/dev.ps1`, `scripts/dev.sh`) are implemented and verified by backend/frontend test suites (`24` pytest + `23` Vitest). Live runtime + Playwright E2E tests require configuring Neon/Upstash in `.env` or starting local Docker/WSL2 Postgres + Redis.
 
 ---
 
@@ -99,14 +99,14 @@
 
 ## 4. Known Blockers & Risks
 
-1. **Docker Desktop Daemon Not Running:** Local `docker info` cannot connect until Docker Desktop is started. Required for M2 PostgreSQL/Alembic integration.
+1. **No Live Database/Redis Running Locally Yet:** Local `docker info` is stopped; configure free cloud **Neon** + **Upstash** credentials in `.env`, install PostgreSQL + pgvector + Redis inside **WSL2 Ubuntu**, or start **Docker Desktop** to run live Alembic migrations and Playwright E2E tests.
 2. **External AI API Keys:** Optional; `MockProvider` handles offline dev and CI tests.
 
 ---
 
 ## 5. Latest Verified Test Results
 
-- `apps/api`: `uv run ruff check .` (passed), `uv run ruff format --check .` (passed), `uv run mypy src` (0 issues in 92 files), `uv run pytest` (**23 passed**)
+- `apps/api`: `uv run ruff format .` (114 files unchanged), `uv run ruff check .` (passed), `uv run mypy src` (0 issues in 92 source files), `uv run pytest` (**24 passed**), `uv run alembic upgrade head --sql` (passed)
 - `apps/web`: `npm run lint` (passed), `npm run typecheck` (passed), `npm run test` (**23 passed** across 15 test files), `npm run build` (built)
 - `docker compose --env-file .env.example config -q`: passed (includes `postgres`, `redis`, `api`, `worker`, `web`)
 
@@ -114,10 +114,7 @@
 
 ## 6. Next Recommended Action
 
-1. Start **Docker Desktop** locally and execute:
-   ```bash
-   cp .env.example .env
-   docker compose up --build -d
-   docker compose exec api uv run alembic upgrade head
-   ```
+1. Choose one runtime backend and start NEXUS.OS:
+   - **Zero-storage Cloud (Neon + Upstash):** Put your `DATABASE_URL` and `REDIS_URL` in `.env`, then run `.\scripts\dev.ps1` (Windows) or `./scripts/dev.sh` (macOS/Linux/WSL2).
+   - **Docker Desktop:** Start Docker Desktop, copy `.env.example` to `.env`, and run `docker compose up --build -d` followed by `docker compose exec api uv run alembic upgrade head`.
 2. Run live Playwright E2E tests in `tests/e2e/` (`npm install && npx playwright test`) against the running stack.

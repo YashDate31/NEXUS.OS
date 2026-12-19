@@ -74,9 +74,20 @@ sudo -u postgres psql -d nexus_os -c "CREATE EXTENSION IF NOT EXISTS vector;"
 ```
 
 #### Option C: Zero Local Services (Free Cloud Neon + Upstash)
-Create a free `pgvector`-enabled Postgres database on **Neon** (or **Supabase**) and a free Redis instance on **Upstash**, then set `DATABASE_URL` and `REDIS_URL` in `.env`.
+Create a free `pgvector`-enabled Postgres database on **Neon** (or **Supabase**) and a free Redis instance on **Upstash**, then set `DATABASE_URL` and `REDIS_URL` in `.env` (standard `postgresql://...sslmode=require` and `rediss://` URLs are supported automatically).
 
-### 4. Backend Setup (`apps/api`)
+### 4. One-Command Local Dev Launchers (No Docker Required)
+After installing dependencies (`cd apps/api && uv sync` and `cd apps/web && npm install`) and configuring `.env`:
+```powershell
+# Windows PowerShell
+.\scripts\dev.ps1
+```
+```bash
+# macOS / Linux / WSL2
+./scripts/dev.sh
+```
+
+### 5. Manual Backend Setup (`apps/api`)
 ```bash
 cd apps/api
 uv sync
@@ -86,14 +97,14 @@ uv run uvicorn nexus_api.main:app --reload --port 8000
 uv run arq nexus_api.worker.main.WorkerSettings
 ```
 
-### 5. Frontend Setup (`apps/web`)
+### 6. Manual Frontend Setup (`apps/web`)
 ```bash
 cd apps/web
 npm install
 npm run dev
 ```
 
-### 6. End-to-End Tests (`tests/e2e`)
+### 7. End-to-End Tests (`tests/e2e`)
 ```bash
 cd tests/e2e
 npm install
@@ -109,6 +120,7 @@ nexus-os/
 ├── apps/
 │   ├── api/        # FastAPI backend, Alembic migrations, ARQ worker, Pytest
 │   └── web/        # React + TypeScript + Vite frontend, Vitest
+├── scripts/        # Cross-platform local development launchers (dev.ps1, dev.sh)
 ├── infra/          # Dockerfiles & PostgreSQL pgvector init scripts
 ├── docs/plugins/   # Open-source Plugin & Extension SDK guides
 ├── tests/e2e/      # Playwright end-to-end tests
